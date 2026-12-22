@@ -291,23 +291,18 @@
   }
   .cadsheet .label b{ color:var(--cad-line); font-weight:600; }
 
-  /* sketchup tray */
-  .skp-tray{ display:grid; grid-template-columns:repeat(5, 1fr); gap:1rem; }
-  .comp{
-    background:linear-gradient(180deg, oklch(97% 0.008 240) 0 58%, oklch(98.5% 0.004 100) 58% 100%);
-    border:1px solid var(--line); border-radius:10px; overflow:hidden;
-    transition:transform .25s var(--eo), box-shadow .25s var(--eo); position:relative;
+  /* sketchup models: real renders of library files on one studio backdrop
+     (#eae8e3 is baked into the JPGs, so the panel must match it exactly) */
+  .skp-studio{ background:#eae8e3; border-radius:var(--radius); overflow:hidden; }
+  .skp-studio figure{ margin:0; }
+  .skp-studio img{ display:block; width:100%; height:auto; }
+  .skp-studio .cap{
+    display:flex; flex-wrap:wrap; justify-content:space-between; gap:.25rem 1rem; padding:.2rem 1.25rem 1.1rem;
+    font-family:ui-monospace, Consolas, monospace; font-size:.7rem; color:var(--ink-soft);
   }
-  @media (hover:hover){ .comp:hover{ transform:translateY(-5px); box-shadow:0 16px 36px oklch(26% 0.025 40 / .16); } }
-  .comp svg{ width:100%; aspect-ratio:1; display:block; }
-  .comp .cname{
-    display:flex; flex-wrap:wrap; justify-content:space-between; gap:.15rem 1rem; padding:.45rem .7rem;
-    background:var(--surface); border-top:1px solid var(--line);
-    font-family:ui-monospace, Consolas, monospace; font-size:.66rem; color:var(--ink-soft);
-  }
-  .comp.hero-comp{ grid-column:span 2; grid-row:span 2; }
-  .comp.hero-comp svg{ aspect-ratio:auto; height:calc(100% - 2rem); }
-  .comp.hero-comp .cname{ font-size:.72rem; padding:.55rem .85rem; }
+  .skp-pieces{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(6, 1fr); gap:1px; background:oklch(87% 0.006 85); border-top:1px solid oklch(87% 0.006 85); }
+  .skp-pieces li{ background:#eae8e3; padding-bottom:.85rem; }
+  .skp-pieces span{ display:block; padding:0 .7rem; font-family:ui-monospace, Consolas, monospace; font-size:.64rem; line-height:1.35; color:var(--ink-soft); overflow-wrap:anywhere; }
 
   .texwrap{ background:var(--clay-deep); color:var(--on-clay); }
   .texwrap .n, .texwrap .more, .band .n, .band .more, .hero .n,
@@ -542,7 +537,7 @@
     .fan{ width:100%; height:400px; max-width:520px; margin-inline:auto; }
     .filmstrip{ grid-template-columns:repeat(3, 1fr); }
     .sheets{ grid-template-columns:1fr 1fr; }
-    .skp-tray{ grid-template-columns:repeat(3, 1fr); }
+    .skp-pieces{ grid-template-columns:repeat(3, 1fr); }
     .texgrid{ grid-template-columns:repeat(4, 1fr); }
     .doc-fan, .sub-fan{ height:420px; max-width:500px; }
     .q-row, .contract-cards{ grid-template-columns:1fr; max-width:460px; }
@@ -555,7 +550,9 @@
     .texgrid{ grid-template-columns:repeat(3, 1fr); }
     .sheets{ grid-template-columns:1fr; }
     .cadsheet .cells{ grid-template-columns:repeat(5, minmax(0, 1fr)); }
-    .skp-tray{ grid-template-columns:1fr 1fr; }
+    .skp-pieces{ grid-template-columns:1fr 1fr; }
+    /* the room is a wide shot: crop its empty margins so the furniture reads at phone size */
+    .skp-studio figure img{ aspect-ratio:1.9 / 1; object-fit:cover; }
     .filmstrip{ grid-template-columns:repeat(2, 1fr); }
     .space-grid{ grid-template-columns:1fr 1fr; }
     .fan{ display:none; }
@@ -565,8 +562,6 @@
     .cat-card h3{ flex-wrap:wrap; row-gap:.25rem; }
     /* three pages set two columns inline on .check lists; one column on phones */
     ul.check[style]{ grid-template-columns:1fr !important; }
-    /* the scene caption wraps to two lines here; leave room for it */
-    .comp.hero-comp svg{ height:calc(100% - 3.6rem); }
   }
 
   /* ── mobile nav toggle (shared with the rest of the site) ── */
