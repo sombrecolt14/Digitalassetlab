@@ -22,30 +22,93 @@
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <style>
   /* Page-only rules. Everything else comes from dal.css. */
-  .lg-cover{ display:grid; place-items:center; }
-  .lg-cover img{
-    width:min(360px, 80%); height:auto; border-radius:3px 6px 6px 3px;
-    box-shadow:0 30px 60px oklch(0% 0 0 / .45), 0 0 0 1px oklch(100% 0 0 / .06);
-    transform:rotate(2deg);
+  /* Icons: Tabler (MIT) chevron-down and file-text, drawn as masks so they take the text colour. */
+  :root{
+    --i-chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6l6 -6'/%3E%3C/svg%3E");
+    --i-doc:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3v4a1 1 0 0 0 1 1h4'/%3E%3Cpath d='M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z'/%3E%3Cpath d='M9 9l1 0'/%3E%3Cpath d='M9 13l6 0'/%3E%3Cpath d='M9 17l6 0'/%3E%3C/svg%3E");
   }
+
+  /* Front and back cover, flat, side by side */
+  .lg-covers{ display:grid; grid-template-columns:1fr 1fr; gap:clamp(.7rem, 1.4vw, 1.1rem); width:min(100%, 33rem); justify-self:end; }
+  .lg-covers a{
+    display:block; border-radius:2px;
+    box-shadow:0 22px 44px -16px oklch(0% 0 0 / .6), 0 3px 8px oklch(0% 0 0 / .28);
+    transition:transform .45s var(--eo), box-shadow .45s var(--eo);
+  }
+  .lg-covers a:hover{ transform:translateY(-4px); box-shadow:0 30px 54px -18px oklch(0% 0 0 / .65), 0 4px 10px oklch(0% 0 0 / .28); }
+  .lg-covers a:focus-visible{ outline:2px solid var(--on-clay); outline-offset:4px; }
+  .lg-covers img{ display:block; width:100%; height:auto; border-radius:2px; }
+
   .sub-hero .fine{ margin-top:.9rem; font-size:.8rem; color:var(--on-clay-muted); }
   .lg-spreads{ display:grid; grid-template-columns:1fr 1fr; gap:2.6rem 1.6rem; }
   .lg-spreads img{ width:100%; height:auto; }
   .lg-spreads figcaption{ margin-top:.85rem; font-size:.9rem; line-height:1.5; color:var(--ink-soft); max-width:46ch; }
   .lg-spreads figcaption b{ display:block; color:var(--ink); font-weight:700; }
-  .lg-parts{ display:grid; grid-template-columns:repeat(3, 1fr); gap:1.1rem; align-items:start; }
-  .lg-parts .cat-card + .cat-card{ margin-top:0; }
-  .lg-parts li > span{ display:flex; }
-  .lg-parts li i{ font-style:normal; flex:none; min-width:2rem; color:var(--ink-soft); font-variant-numeric:tabular-nums; }
-  .lg-ends{ margin-top:1.4rem; font-size:.92rem; color:var(--ink-soft); }
-  /* dal.css stacks .cat-card rows on phones; a contents list keeps its page numbers beside the title */
-  .lg-parts .cat-card li{ flex-direction:row; align-items:baseline; gap:.75rem; }
-  .lg-figs .row b{ font-size:1.15rem; font-weight:760; font-variant-numeric:tabular-nums; white-space:nowrap; }
-  .lg-figs .row span:last-child{ color:var(--ink-soft); text-align:right; }
-  @media (max-width: 940px){ .lg-parts{ grid-template-columns:1fr 1fr; } }
+
+  /* What is inside: one row per part; its chapters open beneath it */
+  .lg-toc{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; box-shadow:0 1px 2px oklch(20% 0.008 250 / .05); }
+  .lg-toc details + details{ border-top:1px solid var(--line); }
+  .lg-toc summary{
+    list-style:none; cursor:pointer; min-height:4rem;
+    display:grid; grid-template-columns:1.1rem 1fr auto; align-items:center; gap:1.1rem;
+    padding:1.05rem 1.6rem; background:var(--paper);
+    transition:background-color .25s var(--eo);
+  }
+  .lg-toc summary::-webkit-details-marker{ display:none; }
+  .lg-toc summary::before{
+    content:""; width:1.1rem; height:1.1rem; background:var(--ink-soft);
+    -webkit-mask:var(--i-chev) center / contain no-repeat; mask:var(--i-chev) center / contain no-repeat;
+    transition:transform .35s var(--eo);
+  }
+  .lg-toc summary:hover{ background:color-mix(in oklch, var(--paper), var(--ink) 4%); }
+  .lg-toc summary:focus-visible{ outline:2px solid var(--clay); outline-offset:-2px; }
+  .lg-toc summary span{ font-size:1.07rem; font-weight:680; letter-spacing:-0.01em; }
+  .lg-toc summary small{ font-size:.88rem; color:var(--ink-soft); font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .lg-toc details[open] > summary{ background:var(--surface); border-bottom:1px solid var(--line); }
+  .lg-toc details[open] > summary::before{ transform:rotate(180deg); }
+  .lg-toc ul{ list-style:none; margin:0; padding:.55rem 1.6rem .8rem calc(1.6rem + 1.1rem + 1.1rem); }
+  .lg-toc li{
+    display:grid; grid-template-columns:1.05rem 1fr auto; align-items:center; gap:.85rem;
+    padding:.62rem 0; font-size:.98rem; line-height:1.35;
+  }
+  .lg-toc li::before{
+    content:""; width:1.05rem; height:1.05rem; background:var(--ink-soft); opacity:.85;
+    -webkit-mask:var(--i-doc) center / contain no-repeat; mask:var(--i-doc) center / contain no-repeat;
+  }
+  .lg-toc li em{ font-style:normal; font-size:.86rem; color:var(--ink-soft); font-variant-numeric:tabular-nums; }
+  /* Chapters slide open where the browser can animate to auto height; elsewhere they simply appear. */
+  @media (prefers-reduced-motion: no-preference){
+    @supports (interpolate-size: allow-keywords){
+      .lg-toc{ interpolate-size:allow-keywords; }
+      .lg-toc details::details-content{ block-size:0; overflow:hidden; transition:block-size .4s var(--eo), content-visibility .4s allow-discrete; }
+      .lg-toc details[open]::details-content{ block-size:auto; }
+    }
+  }
+  @media (prefers-reduced-motion: reduce){ .lg-covers a, .lg-toc summary::before{ transition:none; } }
+  .lg-ends{ margin-top:1.2rem; font-size:.92rem; color:var(--ink-soft); }
+
+  /* Who it is for: the reader on the left, what that means on the right */
+  .lg-who{ align-items:start; }
+  .lg-who .sec-head p{ margin-top:1rem; font-size:clamp(1.2rem, 1.9vw, 1.5rem); line-height:1.38; font-weight:500; color:var(--ink); max-width:24ch; text-wrap:balance; }
+  .lg-who dl{ display:grid; grid-template-columns:minmax(9rem, 12rem) 1fr; margin:0; border-top:2px solid var(--ink); }
+  .lg-who dt, .lg-who dd{ padding:1.15rem 0; }
+  .lg-who dt{ font-weight:700; padding-right:1.5rem; }
+  .lg-who dd{ margin:0; color:var(--ink-soft); line-height:1.55; }
+  .lg-who dt:not(:first-of-type), .lg-who dt:not(:first-of-type) + dd{ border-top:1px solid var(--line); }
+
+  @media (max-width: 940px){ .lg-covers{ justify-self:start; width:min(100%, 30rem); } }
   @media (max-width: 640px){
-    .lg-spreads, .lg-parts{ grid-template-columns:1fr; }
-    .lg-cover img{ width:min(250px, 68%); }
+    .lg-spreads{ grid-template-columns:1fr; }
+    /* the count drops under the title so part names stay on one line */
+    .lg-toc summary{ grid-template-columns:1.1rem 1fr; gap:.1rem .85rem; padding:.95rem 1.1rem; }
+    .lg-toc summary::before{ grid-row:span 2; }
+    .lg-toc summary span{ font-size:1rem; }
+    .lg-toc summary small{ grid-column:2; font-size:.82rem; }
+    .lg-toc ul{ padding:.4rem 1.1rem .7rem 3.05rem; }
+    .lg-who dl{ grid-template-columns:1fr; }
+    .lg-who dt{ padding-bottom:.25rem; }
+    .lg-who dd{ padding-top:0; }
+    .lg-who dt:not(:first-of-type) + dd{ border-top:0; }
   }
 </style>
 </head>
@@ -88,8 +151,9 @@
       </div>
       <p class="fine">PDF, A4 portrait · download link by email after payment</p>
     </div>
-    <div class="lg-cover">
-      <img src="/assets/lighting/cover-900.webp" srcset="/assets/lighting/cover-500.webp 500w, /assets/lighting/cover-900.webp 900w" sizes="(max-width: 640px) 250px, 360px" width="900" height="1274" alt="Cover of the Interior Lighting Guide: a rice-paper pendant lit against a dark wall, with the word LIGHTING running up the right-hand margin">
+    <div class="lg-covers">
+      <a href="/assets/lighting/cover-900.webp" target="_blank" rel="noopener"><img src="/assets/lighting/cover-500.webp" srcset="/assets/lighting/cover-500.webp 500w, /assets/lighting/cover-900.webp 900w" sizes="(max-width: 940px) 46vw, 260px" width="500" height="708" fetchpriority="high" alt="Front cover: a rice-paper pendant lit against a dark wall, with the word LIGHTING running up the right-hand margin"></a>
+      <a href="/assets/lighting/back-900.webp" target="_blank" rel="noopener"><img src="/assets/lighting/back-500.webp" srcset="/assets/lighting/back-500.webp 500w, /assets/lighting/back-900.webp 900w" sizes="(max-width: 940px) 46vw, 260px" width="500" height="708" alt="Back cover: a short description of the book and its figures, 116 pages, 27 chapters, 9 details and 8 templates"></a>
     </div>
   </div>
 </div>
@@ -151,75 +215,75 @@
   <div class="wrap">
     <div class="sec-head reveal">
       <h2>What is inside.</h2>
-      <p>Six parts, in the order the work happens. Parts 1 and 2 are read once and set up the numbers the rest of the book uses. Part 3 has one chapter for each room. Parts 4 to 6 are for the drawings, the site and the handover.</p>
+      <p>Six parts, in the order the work happens. Parts 1 and 2 are read once, in order, and set up the numbers every later chapter uses. Part 3 has one chapter for each room. Parts 4 to 6 are the ones to take to site.</p>
     </div>
-    <div class="lg-parts" data-stagger>
-      <div class="cat-card">
-        <h3>Before you draw <span>Part 1</span></h3>
+    <div class="lg-toc reveal">
+      <details open>
+        <summary><span>Part 1 · Before you draw</span><small>4 chapters</small></summary>
         <ul>
-          <li><span><i>01</i>The stages of the work</span><em>8</em></li>
-          <li><span><i>02</i>Talking to the household</span><em>10</em></li>
-          <li><span><i>03</i>Reading the site</span><em>12</em></li>
-          <li><span><i>04</i>Lumens, lux and candela</span><em>14</em></li>
+          <li>The stages of the work<em>8</em></li>
+          <li>Talking to the household<em>10</em></li>
+          <li>Reading the site<em>12</em></li>
+          <li>Lumens, lux and candela<em>14</em></li>
         </ul>
-      </div>
-      <div class="cat-card">
-        <h3>Planning the light <span>Part 2</span></h3>
+      </details>
+      <details>
+        <summary><span>Part 2 · Planning the light</span><small>5 chapters</small></summary>
         <ul>
-          <li><span><i>05</i>What each light is for</span><em>20</em></li>
-          <li><span><i>06</i>Where the light goes</span><em>22</em></li>
-          <li><span><i>07</i>Choosing the colour of light</span><em>26</em></li>
-          <li><span><i>08</i>Choosing and comparing fittings</span><em>28</em></li>
-          <li><span><i>09</i>Switches, dimmers and scenes</span><em>32</em></li>
+          <li>What each light is for<em>20</em></li>
+          <li>Where the light goes<em>22</em></li>
+          <li>Choosing the colour of light<em>26</em></li>
+          <li>Choosing and comparing fittings<em>28</em></li>
+          <li>Switches, dimmers and scenes<em>32</em></li>
         </ul>
-      </div>
-      <div class="cat-card">
-        <h3>Room by room <span>Part 3</span></h3>
+      </details>
+      <details>
+        <summary><span>Part 3 · Room by room</span><small>7 chapters</small></summary>
         <ul>
-          <li><span><i>10</i>Living room and the TV wall</span><em>36</em></li>
-          <li><span><i>11</i>Dining</span><em>40</em></li>
-          <li><span><i>12</i>Kitchen and utility</span><em>44</em></li>
-          <li><span><i>13</i>Bedrooms and wardrobes</span><em>50</em></li>
-          <li><span><i>14</i>Bathrooms</span><em>54</em></li>
-          <li><span><i>15</i>Home office</span><em>58</em></li>
-          <li><span><i>16</i>Corridors, stairs and balconies</span><em>62</em></li>
+          <li>Living room and the TV wall<em>36</em></li>
+          <li>Dining<em>40</em></li>
+          <li>Kitchen and utility<em>44</em></li>
+          <li>Bedrooms and wardrobes<em>50</em></li>
+          <li>Bathrooms<em>54</em></li>
+          <li>Home office<em>58</em></li>
+          <li>Corridors, stairs and balconies<em>62</em></li>
         </ul>
-      </div>
-      <div class="cat-card">
-        <h3>Numbers and drawings <span>Part 4</span></h3>
+      </details>
+      <details>
+        <summary><span>Part 4 · Numbers and drawings</span><small>5 chapters</small></summary>
         <ul>
-          <li><span><i>17</i>How many fittings</span><em>68</em></li>
-          <li><span><i>18</i>Reading a simulation</span><em>72</em></li>
-          <li><span><i>19</i>Drawings for site</span><em>74</em></li>
-          <li><span><i>20</i>Comfort, glare and the codes</span><em>76</em></li>
-          <li><span><i>21</i>Keeping to the budget</span><em>78</em></li>
+          <li>How many fittings<em>68</em></li>
+          <li>Reading a simulation<em>72</em></li>
+          <li>Drawings for site<em>74</em></li>
+          <li>Comfort, glare and the codes<em>76</em></li>
+          <li>Keeping to the budget<em>78</em></li>
         </ul>
-      </div>
-      <div class="cat-card">
-        <h3>Nine details <span>Part 5</span></h3>
+      </details>
+      <details>
+        <summary><span>Part 5 · Nine details</span><small>9 details</small></summary>
         <ul>
-          <li><span><i>D1</i>Cove in a gypsum false ceiling</span><em>82</em></li>
-          <li><span><i>D2</i>Recessed downlight in a gypsum ceiling</span><em>84</em></li>
-          <li><span><i>D3</i>Backlit TV wall panel</span><em>86</em></li>
-          <li><span><i>D4</i>Kitchen wall cabinet with LED strip</span><em>88</em></li>
-          <li><span><i>D5</i>Lit headboard</span><em>90</em></li>
-          <li><span><i>D6</i>Wardrobe with interior light</span><em>92</em></li>
-          <li><span><i>D7</i>Bathroom mirror light</span><em>94</em></li>
-          <li><span><i>D8</i>Stair with lit steps</span><em>96</em></li>
-          <li><span><i>D9</i>Pooja niche</span><em>98</em></li>
+          <li>Cove in a gypsum false ceiling<em>82</em></li>
+          <li>Recessed downlight in a gypsum ceiling<em>84</em></li>
+          <li>Backlit TV wall panel<em>86</em></li>
+          <li>Kitchen wall cabinet with LED strip<em>88</em></li>
+          <li>Lit headboard<em>90</em></li>
+          <li>Wardrobe with interior light<em>92</em></li>
+          <li>Bathroom mirror light<em>94</em></li>
+          <li>Stair with lit steps<em>96</em></li>
+          <li>Pooja niche<em>98</em></li>
         </ul>
-      </div>
-      <div class="cat-card">
-        <h3>Site and handover <span>Part 6</span></h3>
+      </details>
+      <details>
+        <summary><span>Part 6 · Site and handover</span><small>6 chapters</small></summary>
         <ul>
-          <li><span><i>22</i>On site: aiming and measuring</span><em>102</em></li>
-          <li><span><i>23</i>Handing over the home</span><em>104</em></li>
-          <li><span><i>24</i>Templates</span><em>106</em></li>
-          <li><span><i>25</i>References</span><em>110</em></li>
-          <li><span><i>26</i>Words used in this book</span><em>111</em></li>
-          <li><span><i>27</i>Formulas</span><em>113</em></li>
+          <li>On site: aiming and measuring<em>102</em></li>
+          <li>Handing over the home<em>104</em></li>
+          <li>Templates<em>106</em></li>
+          <li>References<em>110</em></li>
+          <li>Words used in this book<em>111</em></li>
+          <li>Formulas<em>113</em></li>
         </ul>
-      </div>
+      </details>
     </div>
     <p class="lg-ends reveal">Before Part 1 come ten rules for lighting a home and an introduction. The book ends with an index.</p>
   </div>
@@ -241,26 +305,21 @@
 </section>
 
 <section class="q-sec">
-  <div class="wrap paper-grid">
-    <div>
-      <div class="sec-head reveal" style="margin-bottom:0">
-        <h2>Who it is for.</h2>
-        <p>Architects and interior designers who read and draw plans and sections and want to light homes themselves.</p>
-      </div>
-      <ul class="check" data-stagger>
-        <li><span class="tick"></span><span><b>Written for Indian homes</b>: gypsum false ceilings, a pooja niche, budgets in rupees, and the lights to keep on the inverter in a power cut.</span></li>
-        <li><span class="tick"></span><span><b>Light levels with their source</b>, each given on the surface it is meant for, such as 150 lux on the coffee table.</span></li>
-        <li><span class="tick"></span><span><b>What you finish with</b>: a brief, a surveyed plan, a sheet of criteria, layout and controls drawings, a fitting schedule, a calculation, details and a handover file.</span></li>
-        <li><span class="tick"></span><span><b>What it leaves out</b>: the wiring. Circuit design and protection stay with the electrical engineer or contractor, and the book says what the lighting needs from them.</span></li>
-      </ul>
+  <div class="wrap paper-grid lg-who">
+    <div class="sec-head reveal" style="margin-bottom:0">
+      <h2>Who it is for.</h2>
+      <p>Architects and interior designers who read and draw plans and sections, and want to light homes themselves.</p>
     </div>
-    <div class="worth lg-figs reveal" aria-label="The book in figures">
-      <div class="row"><b>116 pages</b><span>A4, in six parts</span></div>
-      <div class="row"><b>27 chapters</b><span>from the brief to the handover</span></div>
-      <div class="row"><b>9 details</b><span>sections with sizes in mm</span></div>
-      <div class="row"><b>8 templates</b><span>forms to copy for each project</span></div>
-      <div class="row pay"><span>Launch price</span><span><s style="font-weight:500; margin-right:.4rem">₹1,999</s>₹1,499</span></div>
-    </div>
+    <dl class="reveal">
+      <dt>Homes in India</dt>
+      <dd>Gypsum false ceilings, a pooja niche, budgets in rupees, and the lights to keep on the inverter in a power cut.</dd>
+      <dt>Light levels</dt>
+      <dd>Each one is given on the surface it is meant for, such as 150 lux on the coffee table, along with where the figure comes from.</dd>
+      <dt>What you finish with</dt>
+      <dd>A brief, a surveyed plan, a sheet of criteria, layout and controls drawings, a fitting schedule, a calculation, details and a handover file. One code follows each fitting through all of them.</dd>
+      <dt>Not covered</dt>
+      <dd>The wiring is left to the electrical engineer or contractor, who size the circuits and their protection. The book says what the lighting needs from them.</dd>
+    </dl>
   </div>
 </section>
 
