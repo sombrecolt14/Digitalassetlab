@@ -43,7 +43,7 @@
       blurb: "CAD block templates, SketchUp models, 1,646 textures",
       href: "/drafting-library.html",
       points: [
-        "<b>1,305 CAD blocks</b>One template per category: open a single DWG and the whole library is on the sheet.",
+        "<b>1,305 CAD blocks</b>One template per category: open a single DWG and the whole category is laid out on labelled sheets.",
         "<b>1,070 SketchUp models, cleaned and purged</b>They drop into a scene without dragging junk geometry along.",
         "<b>1,646 seamless textures</b>Sorted by material family, for boards and renders alike.",
         "<b>Standard details, drawn once</b>Stop redrawing them on every project.",
