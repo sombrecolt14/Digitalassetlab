@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>The Drafting Library — CAD Block Templates & SketchUp Models | Digital Asset Lab</title>
+<title>The Drafting Library: CAD Block Templates and SketchUp Models | Digital Asset Lab</title>
 <meta name="description" content="Every block in one template file: furniture, doors and windows, kitchen, bathroom, landscape entourage. Plus 643 dynamic blocks, 1,070 SketchUp models and 1,646 seamless textures. Drawn to Indian standard sizes.">
 <link rel="canonical" href="https://digitalassetlab.in/drafting-library.html">
 <meta property="og:type" content="product">
@@ -19,6 +19,27 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/dal.css">
+<style>
+  /* Page-only rules. Everything else comes from dal.css.
+     Hero: a CAD model-space grid (fine lines every 16px, major lines every 80px) across the
+     whole hero, and the block sheet drawn straight onto it, with no card of its own. */
+  .sub-hero.dark.cad-hero{
+    background-color:var(--cad-bg);
+    background-image:
+      linear-gradient(oklch(31% 0.012 260 / .7) 1px, transparent 1px),
+      linear-gradient(90deg, oklch(31% 0.012 260 / .7) 1px, transparent 1px),
+      linear-gradient(oklch(24% 0.01 260 / .8) 1px, transparent 1px),
+      linear-gradient(90deg, oklch(24% 0.01 260 / .8) 1px, transparent 1px);
+    background-size:80px 80px, 80px 80px, 16px 16px, 16px 16px;
+    background-position:-1px -1px;
+    border-bottom:1px solid oklch(31% 0.012 260);
+  }
+  .cad-hero .cadsheet{ background:none; border:0; border-radius:0; overflow:visible; transition:none; }
+  .cad-hero .cadsheet:hover{ transform:none; }
+  .cad-hero .cadsheet::before{ content:none; }
+  .cad-hero .cadsheet .cc{ border-color:transparent; }
+  .cad-hero .cadsheet .label{ padding:.6rem 0 0; border-top:1px solid oklch(36% 0.012 260); }
+</style>
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 </head>
 <body>
@@ -42,7 +63,7 @@
   </div>
 </header>
 
-<div class="sub-hero dark">
+<div class="sub-hero dark cad-hero">
   <div class="wrap sub-hero-grid">
     <div>
       <p class="crumb2"><a href="/architecture-bundle.html">The Architecture Bundle</a> / <b>Drafting Library</b></p>
@@ -83,7 +104,7 @@
   <div class="wrap">
     <div class="sec-head reveal">
       <h2>One template per category.</h2>
-      <p>Furniture, doors and windows, kitchen, bathroom, vehicles and people, landscape: each one is a single DWG template with the whole library laid out on the sheet. Open, copy, place. No hunting through folders.</p>
+      <p>Furniture, doors and windows, kitchen, bathroom, vehicles and people, and landscape. Each is a single DWG template with the whole category laid out on the sheet, so you copy what you need straight into your drawing.</p>
     </div>
     <div class="sheets" data-stagger>
       <div class="cadsheet">
@@ -198,7 +219,7 @@
 <section class="cad-sec">
   <div class="wrap">
     <div class="sec-head reveal">
-      <h2>New: 643 dynamic blocks that fit themselves.</h2>
+      <h2>New: 643 dynamic blocks.</h2>
       <p>Drag a grip and a door stretches to the opening. Click the arrow and a bed switches from single to king, a wardrobe from two doors to three, a window from plan to elevation. Twenty sections, from doors and kitchens to people, plants and cars, every one in metric and imperial.</p>
     </div>
     <div class="sheets" data-stagger>
@@ -263,8 +284,8 @@
 <section>
   <div class="wrap">
     <div class="sec-head reveal">
-      <h2>The SketchUp shelf.</h2>
-      <p>1,070 components across furniture, joinery, lighting, decor and full scenes. Low-poly where it counts, so a populated model still orbits smoothly. Everything in the room below ships in the library.</p>
+      <h2>1,070 SketchUp models.</h2>
+      <p>Furniture, joinery, lighting, decor and full scenes. The models are kept low-poly where it matters, so a furnished model still orbits smoothly. Everything in the room below ships in the library.</p>
     </div>
     <div class="skp-tray" data-stagger>
       <div class="comp hero-comp" data-model="scene">
@@ -288,8 +309,8 @@
 <section class="texwrap">
   <div class="wrap">
     <div class="sec-head reveal">
-      <h2 style="color:var(--on-clay)">1,646 textures to finish the job.</h2>
-      <p style="color:var(--on-clay-muted)">Seamless, render-ready, sorted by material family. They tile cleanly in SketchUp and Photoshop.</p>
+      <h2 style="color:var(--on-clay)">1,646 seamless textures.</h2>
+      <p style="color:var(--on-clay-muted)">Ready for renders and sorted by material family. They tile cleanly in SketchUp and Photoshop.</p>
     </div>
     <div class="texgrid" data-stagger>
       <img src="/.netlify/images?url=/assets/tex-00.jpg&amp;w=800" srcset="/.netlify/images?url=/assets/tex-00.jpg&amp;w=300 300w, /.netlify/images?url=/assets/tex-00.jpg&amp;w=500 500w, /.netlify/images?url=/assets/tex-00.jpg&amp;w=800 800w" sizes="(max-width: 640px) 50vw, 350px" alt=""><img src="/.netlify/images?url=/assets/tex-01.jpg&amp;w=800" srcset="/.netlify/images?url=/assets/tex-01.jpg&amp;w=300 300w, /.netlify/images?url=/assets/tex-01.jpg&amp;w=500 500w, /.netlify/images?url=/assets/tex-01.jpg&amp;w=800 800w" sizes="(max-width: 640px) 50vw, 350px" alt=""><img src="/.netlify/images?url=/assets/tex-02.jpg&amp;w=800" srcset="/.netlify/images?url=/assets/tex-02.jpg&amp;w=300 300w, /.netlify/images?url=/assets/tex-02.jpg&amp;w=500 500w, /.netlify/images?url=/assets/tex-02.jpg&amp;w=800 800w" sizes="(max-width: 640px) 50vw, 350px" alt="">
@@ -335,7 +356,7 @@
         <ul>
           <li>This library, plus the Presentation Library</li>
           <li>Plus Contracts</li>
-          <li>₹700 more for the other two libraries</li>
+          <li>₹900 more for the other two libraries</li>
         </ul>
         <button class="btn" data-buy="architecture" type="button">Get everything instead</button>
       </div>

@@ -641,3 +641,83 @@
     .buybar .btn{ flex:none; padding:.5rem 1rem; font-size:.85rem; }
   }
   @media (prefers-reduced-motion: reduce){ .buybar{ transition:none; } }
+
+  /* ── Product-page patterns, the same ones the Interior Lighting Guide page uses ──
+     .toc: a contents accordion of native <details>. Chevron, title and count per row;
+     the items open beneath it, each with a document icon.
+     .facts: a plain definition list, the label on the left and what it means on the right.
+     Icons: Tabler (MIT) chevron-down and file-text, drawn as masks so they take the text colour. */
+  :root{
+    --i-chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6l6 -6'/%3E%3C/svg%3E");
+    --i-doc:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3v4a1 1 0 0 0 1 1h4'/%3E%3Cpath d='M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z'/%3E%3Cpath d='M9 9l1 0'/%3E%3Cpath d='M9 13l6 0'/%3E%3Cpath d='M9 17l6 0'/%3E%3C/svg%3E");
+  }
+  .toc{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; box-shadow:0 1px 2px oklch(20% 0.008 250 / .05); }
+  .toc details + details{ border-top:1px solid var(--line); }
+  .toc summary{
+    list-style:none; cursor:pointer; min-height:4rem;
+    display:grid; grid-template-columns:1.1rem 1fr auto; align-items:center; gap:1.1rem;
+    padding:1.05rem 1.6rem; background:var(--paper);
+    transition:background-color .25s var(--eo);
+  }
+  .toc summary::-webkit-details-marker{ display:none; }
+  .toc summary::before{
+    content:""; width:1.1rem; height:1.1rem; background:var(--ink-soft);
+    -webkit-mask:var(--i-chev) center / contain no-repeat; mask:var(--i-chev) center / contain no-repeat;
+    transition:transform .35s var(--eo);
+  }
+  .toc summary:hover{ background:color-mix(in oklch, var(--paper), var(--ink) 4%); }
+  .toc summary:focus-visible{ outline:2px solid var(--clay); outline-offset:-2px; }
+  .toc summary span{ font-size:1.07rem; font-weight:680; letter-spacing:-0.01em; }
+  .toc summary small{ font-size:.88rem; color:var(--ink-soft); font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .toc details[open] > summary{ background:var(--surface); border-bottom:1px solid var(--line); }
+  .toc details[open] > summary::before{ transform:rotate(180deg); }
+  .toc ul{ list-style:none; margin:0; padding:.55rem 1.6rem .8rem calc(1.6rem + 1.1rem + 1.1rem); }
+  .toc li{
+    display:grid; grid-template-columns:1.05rem 1fr auto; align-items:start; gap:.85rem;
+    padding:.62rem 0; font-size:.98rem; line-height:1.35;
+  }
+  .toc li::before{
+    content:""; width:1.05rem; height:1.05rem; margin-top:.14rem; background:var(--ink-soft); opacity:.85;
+    -webkit-mask:var(--i-doc) center / contain no-repeat; mask:var(--i-doc) center / contain no-repeat;
+  }
+  .toc li em{ font-style:normal; font-size:.86rem; color:var(--ink-soft); font-variant-numeric:tabular-nums; text-align:right; padding-top:.1rem; }
+  .toc li small{ display:block; margin-top:.2rem; font-size:.88rem; line-height:1.45; color:var(--ink-soft); max-width:58ch; }
+  /* items slide open where the browser can animate to auto height; elsewhere they simply appear */
+  @media (prefers-reduced-motion: no-preference){
+    @supports (interpolate-size: allow-keywords){
+      .toc{ interpolate-size:allow-keywords; }
+      .toc details::details-content{ block-size:0; overflow:hidden; transition:block-size .4s var(--eo), content-visibility .4s allow-discrete; }
+      .toc details[open]::details-content{ block-size:auto; }
+    }
+  }
+  @media (prefers-reduced-motion: reduce){ .toc summary::before{ transition:none; } }
+  .toc-note{ margin-top:1.2rem; font-size:.92rem; color:var(--ink-soft); max-width:46rem; }
+
+  .facts{ display:grid; grid-template-columns:minmax(9rem, 12rem) 1fr; margin:0; border-top:2px solid var(--ink); }
+  .facts dt, .facts dd{ padding:1.15rem 0; }
+  .facts dt{ font-weight:700; padding-right:1.5rem; }
+  .facts dd{ margin:0; color:var(--ink-soft); line-height:1.55; }
+  .facts dt:not(:first-of-type), .facts dt:not(:first-of-type) + dd{ border-top:1px solid var(--line); }
+
+  /* a price list: one row per library, the total under a rule */
+  .prices{ display:grid; grid-template-columns:1fr auto; margin:0; font-variant-numeric:tabular-nums; border-top:2px solid var(--ink); }
+  .prices dt, .prices dd{ padding:.8rem 0; border-bottom:1px solid var(--line); }
+  .prices dd{ margin:0; text-align:right; color:var(--ink-soft); }
+  .prices .sum{ font-weight:650; color:var(--ink); }
+  .prices .pay{ border-bottom:0; padding-top:1rem; font-size:1.2rem; font-weight:760; color:var(--ink); }
+  .prices dd.pay small{ display:block; font-size:.85rem; font-weight:600; color:var(--ink-soft); }
+
+  @media (max-width: 640px){
+    /* the count drops under the title so long titles keep to one line */
+    .toc summary{ grid-template-columns:1.1rem 1fr; gap:.1rem .85rem; padding:.95rem 1.1rem; }
+    .toc summary::before{ grid-row:span 2; }
+    .toc summary span{ font-size:1rem; }
+    .toc summary small{ grid-column:2; font-size:.82rem; white-space:normal; }
+    .toc ul{ padding:.4rem 1.1rem .7rem 3.05rem; }
+    .toc li{ grid-template-columns:1.05rem 1fr; row-gap:.15rem; }
+    .toc li em{ grid-column:2; text-align:left; padding-top:0; }
+    .facts{ grid-template-columns:1fr; }
+    .facts dt{ padding-bottom:.25rem; }
+    .facts dd{ padding-top:0; }
+    .facts dt:not(:first-of-type) + dd{ border-top:0; }
+  }
