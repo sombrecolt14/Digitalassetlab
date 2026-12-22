@@ -60,6 +60,19 @@
   .lg-hero .btn.light{ background:var(--on-clay); color:var(--clay-deep); }
   .lg-hero a:focus-visible, .lg-hero button:focus-visible{ outline:2px solid var(--on-clay); outline-offset:4px; }
 
+  /* Front and back cover, small, beside the heading of the spreads */
+  .lg-pages-head{ display:grid; grid-template-columns:1fr auto; gap:1.6rem 3rem; align-items:end; margin-bottom:2.4rem; }
+  .lg-pages-head .sec-head{ margin-bottom:0; }
+  .lg-covers{ display:grid; grid-template-columns:repeat(2, 9.4rem); gap:.9rem; margin:0; }
+  .lg-covers a{
+    display:block; border-radius:2px;
+    box-shadow:0 22px 36px -18px oklch(25% 0.02 60 / .45), 0 2px 6px oklch(25% 0.02 60 / .14);
+    transition:transform .45s var(--eo);
+  }
+  .lg-covers a:hover{ transform:translateY(-4px); }
+  .lg-covers a:focus-visible{ outline:2px solid var(--clay); outline-offset:4px; }
+  .lg-covers img{ display:block; width:100%; height:auto; border-radius:2px; }
+  .lg-covers figcaption{ grid-column:1 / -1; font-size:.82rem; color:var(--ink-soft); }
   .lg-spreads{ display:grid; grid-template-columns:1fr 1fr; gap:2.6rem 1.6rem; }
   .lg-spreads img{ width:100%; height:auto; }
   .lg-spreads figcaption{ margin-top:.85rem; font-size:.9rem; line-height:1.5; color:var(--ink-soft); max-width:46ch; }
@@ -104,7 +117,7 @@
       .lg-toc details[open]::details-content{ block-size:auto; }
     }
   }
-  @media (prefers-reduced-motion: reduce){ .lg-toc summary::before{ transition:none; } }
+  @media (prefers-reduced-motion: reduce){ .lg-covers a, .lg-toc summary::before{ transition:none; } }
   .lg-ends{ margin-top:1.2rem; font-size:.92rem; color:var(--ink-soft); }
 
   /* Who it is for: the reader on the left, what that means on the right */
@@ -127,6 +140,8 @@
     .lg-hero .wrap{ margin-top:-3.5rem; padding-block:0 2.8rem; }
   }
   @media (max-width: 640px){
+    .lg-pages-head{ grid-template-columns:1fr; }
+    .lg-covers{ grid-template-columns:1fr 1fr; max-width:18rem; }
     .lg-spreads{ grid-template-columns:1fr; }
     /* the count drops under the title so part names stay on one line */
     .lg-toc summary{ grid-template-columns:1.1rem 1fr; gap:.1rem .85rem; padding:.95rem 1.1rem; }
@@ -180,9 +195,16 @@
 
 <section id="pages">
   <div class="wrap">
-    <div class="sec-head reveal">
-      <h2>Pages from the book.</h2>
-      <p>Six spreads as they are printed. Tap a page to read it at full size. Light is the only colour in the drawings; walls, furniture and fittings are drawn in grey and line.</p>
+    <div class="lg-pages-head">
+      <div class="sec-head reveal">
+        <h2>Pages from the book.</h2>
+        <p>Six spreads as they are printed. Tap a page to read it at full size. Light is the only colour in the drawings; walls, furniture and fittings are drawn in grey and line.</p>
+      </div>
+      <figure class="lg-covers reveal">
+        <a href="/assets/lighting/cover-900.webp" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="/assets/lighting/cover-500.webp" srcset="/assets/lighting/cover-500.webp 500w, /assets/lighting/cover-900.webp 900w" sizes="(max-width: 640px) 44vw, 150px" width="500" height="708" alt="Front cover: a rice-paper pendant lit against a dark wall, with the word LIGHTING running up the right-hand margin"></a>
+        <a href="/assets/lighting/back-900.webp" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="/assets/lighting/back-500.webp" srcset="/assets/lighting/back-500.webp 500w, /assets/lighting/back-900.webp 900w" sizes="(max-width: 640px) 44vw, 150px" width="500" height="708" alt="Back cover: a short description of the book and its figures, 116 pages, 27 chapters, 9 details and 8 templates"></a>
+        <figcaption>Front and back cover</figcaption>
+      </figure>
     </div>
     <div class="lg-spreads">
       <figure class="reveal">
