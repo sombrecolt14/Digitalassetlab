@@ -60,6 +60,31 @@ const r2 = require("./r2-delivery.cjs");
   }
   console.log(`ok  catalog: ${r2.FILES.architecture.length} files in the bundle, all labelled`);
 
+  // The guide is sold alone: one stamped PDF, labelled, and not in the bundle.
+  assert.equal(r2.FILES.lighting.length, 1, "the guide is one file");
+  const guide = r2.FILES.lighting[0];
+  assert.ok(guide.stamp, "the guide must be stamped, never sent as the master");
+  assert.equal(r2.fileByKey(guide.key).label, guide.label, "guide key must resolve to its label");
+  assert.ok(!bundle.has(guide.key), "the guide is not part of the bundle");
+  console.log("ok  catalog: guide is one stamped PDF, outside the bundle");
+
+  // ── licence stamp ───────────────────────────────────────────────────────
+  // A name Helvetica cannot draw must not break the download; the email and
+  // order still name the buyer.
+  assert.equal(
+    r2.licenceLine({ name: "प्रिया", email: "p@x.in", paymentId: "pay_1" }),
+    "Licensed to p@x.in, order pay_1. For the licensee's own use only: not to be shared, uploaded or resold."
+  );
+  assert.ok(r2.licenceLine({ name: "Priya Shārma", email: "p@x.in", paymentId: "pay_1" }).startsWith("Licensed to Priya Sharma, p@x.in"));
+  const { PDFDocument } = require("pdf-lib");
+  const blank = await PDFDocument.create();
+  blank.addPage([595, 842]); blank.addPage([595, 842]);
+  const line = r2.licenceLine({ name: "A Buyer", email: "a@b.in", paymentId: "pay_STAMP" });
+  const stamped = await PDFDocument.load(await r2.stampPdf(await blank.save(), line));
+  assert.equal(stamped.getPageCount(), 2, "stamping must keep every page");
+  assert.equal(stamped.getSubject(), line, "the licence line is also in the PDF's properties");
+  console.log("ok  stamp: ASCII-safe line, every page kept, licensee in the properties");
+
   // ── presign against the real bucket ─────────────────────────────────────
   if (!r2.configured()) {
     console.log("SKIP presign: R2 credentials not available");
@@ -83,12 +108,12 @@ const r2 = require("./r2-delivery.cjs");
   // Every catalogued key must actually exist in the bucket. A typo here ships
   // a dead link to someone who has paid, and nothing else would catch it.
   const missing = [];
-  for (const f of r2.FILES.architecture) {
+  for (const f of [...r2.FILES.architecture, ...r2.FILES.lighting]) {
     const r = await fetch(r2.presign(f.key, 120), { headers: { Range: "bytes=0-0" } });
     if (r.status !== 206 && r.status !== 200) missing.push(`${f.key} (HTTP ${r.status})`);
   }
   assert.equal(missing.length, 0, `objects not found in bucket:\n  ${missing.join("\n  ")}`);
-  console.log(`ok  bucket: all ${r2.FILES.architecture.length} catalogued objects exist`);
+  console.log(`ok  bucket: all ${r2.FILES.architecture.length + r2.FILES.lighting.length} catalogued objects exist`);
 
   // ── routes ──────────────────────────────────────────────────────────────
   // The scanner-safety property is the point of the two verbs, so exercise
@@ -116,6 +141,24 @@ const r2 = require("./r2-delivery.cjs");
   assert.ok(loc.includes("r2.cloudflarestorage.com") && loc.includes("X-Amz-Signature="),
     "POST should redirect to a presigned R2 url");
   console.log("ok  route: POST grants and redirects to R2");
+
+  // The guide: the confirm page says PDF, and POST hands over a stamped copy
+  // under licensed/, never the master. Writes one small test object, then
+  // deletes it.
+  const book = r2.makeToken("pay_TEST123", guide.key);
+  const bookPage = await (await at(`/api/download/${book}`)).text();
+  assert.ok(bookPage.includes("Interior Lighting Guide") && bookPage.includes("PDF"), "confirm page should name the guide as a PDF");
+  const t0 = Date.now();
+  const bookGo = await at(`/api/download/${book}`, { method: "POST" });
+  assert.equal(bookGo.status, 303, `guide POST should 303, got ${bookGo.status}`);
+  const bookLoc = bookGo.headers.get("location") || "";
+  assert.ok(bookLoc.includes("/licensed/pay_TEST123/Interior-Lighting-Guide.pdf"), "guide must redirect to the stamped copy");
+  assert.ok(!bookLoc.includes("/lighting/Interior-Lighting-Guide.pdf"), "guide must never redirect to the master");
+  const copy = await PDFDocument.load(new Uint8Array(await (await fetch(bookLoc)).arrayBuffer()));
+  assert.equal(copy.getPageCount(), 116, "stamped copy should keep all 116 pages");
+  assert.match(copy.getSubject() || "", /^Licensed to .*order pay_TEST123\./, "stamped copy should name the order");
+  console.log(`ok  route: guide stamped and handed over in ${Date.now() - t0} ms`);
+  await fetch(r2.presign("licensed/pay_TEST123/Interior-Lighting-Guide.pdf", 60, "DELETE"), { method: "DELETE" });
 
   const dead = await at(`/api/download/${r2.makeToken("pay_X", "contracts/Contracts.zip", -1)}`);
   assert.equal(dead.status, 410, "expired token should 410");

@@ -63,8 +63,24 @@
       ],
       edits: "All 11 contracts are editable Canva templates, with print-ready PDFs alongside.",
     },
+    lighting: {
+      label: "Interior Lighting Guide",
+      price: 1499,
+      worth: 1999,
+      blurb: "116-page A4 guide to lighting homes, as a PDF",
+      href: "/interior-lighting-guide.html",
+      points: [
+        "<b>116 pages, 27 chapters</b>One example home followed from the first brief to the handover.",
+        "<b>9 details drawn to build</b>Sections with every size in millimetres, printed true to scale.",
+        "<b>8 templates</b>Forms to copy for each project, from the client brief to the handover.",
+      ],
+      edits: "The lighting guide is a PDF to read and print. Its eight templates are pages to copy and fill in.",
+    },
   };
-  var PARTS = Object.keys(PRODUCTS).filter(function (k) { return k !== BUNDLE; });
+  // The libraries inside the bundle. The guide is not one of them: it sits in a
+  // cart next to the bundle and never replaces it or is replaced by it.
+  var PARTS = ["presentation", "drafting", "contracts"];
+  var GUIDE = "lighting";
   var fmt = function (n) { return "₹" + n.toLocaleString("en-IN"); };
 
   // ── cart store ──
@@ -81,8 +97,8 @@
   function addToCart(key) {
     var c = getCart();
     // The bundle already contains every part, so the two never co-exist.
-    if (key === BUNDLE) c = [];
-    else c = c.filter(function (k) { return k !== BUNDLE; });
+    if (key === BUNDLE) c = c.filter(function (k) { return PARTS.indexOf(k) === -1; });
+    else if (PARTS.indexOf(key) !== -1) c = c.filter(function (k) { return k !== BUNDLE; });
     if (c.indexOf(key) === -1) c.push(key);
     setCart(c);
   }
@@ -289,25 +305,27 @@
       }
 
       // cross-sell: the parts not in the cart yet (never the bundle — that's
-      // the one-click upgrade below, so the two can't stack)
+      // the one-click upgrade below, so the two can't stack), plus the guide.
+      // A guide-only cart gets the bundle offer below, not three libraries.
       addEl.innerHTML = "";
       var hasBundle = cart.indexOf(BUNDLE) !== -1;
-      if (!hasBundle) {
-        PARTS.forEach(function (key) {
-          if (cart.indexOf(key) !== -1) return;
-          var p = PRODUCTS[key];
-          var row = document.createElement("div");
-          row.className = "cart-row add";
-          row.innerHTML =
-            '<div class="cart-row-info"><b>Add ' + p.label + "</b><span>" + p.blurb + "</span></div>" +
-            '<div class="cart-row-side"><b>' + fmt(p.price) + '</b><button type="button" class="row-add">Add</button></div>';
-          row.querySelector(".row-add").addEventListener("click", function () {
-            addToCart(key);
-            draw();
-          });
-          addEl.appendChild(row);
+      var partsIn = PARTS.filter(function (k) { return cart.indexOf(k) !== -1; });
+      var offers = hasBundle || !partsIn.length ? [] : PARTS.slice();
+      offers.push(GUIDE);
+      offers.forEach(function (key) {
+        if (cart.indexOf(key) !== -1) return;
+        var p = PRODUCTS[key];
+        var row = document.createElement("div");
+        row.className = "cart-row add";
+        row.innerHTML =
+          '<div class="cart-row-info"><b>Add ' + p.label + "</b><span>" + p.blurb + "</span></div>" +
+          '<div class="cart-row-side"><b>' + fmt(p.price) + '</b><button type="button" class="row-add">Add</button></div>';
+        row.querySelector(".row-add").addEventListener("click", function () {
+          addToCart(key);
+          draw();
         });
-      }
+        addEl.appendChild(row);
+      });
 
       // upgrade nudge: swap a part-cart for the whole bundle in one click
       var upEl = document.getElementById("cart-upgrade");
@@ -317,15 +335,18 @@
         upEl.hidden = !showUp;
         if (showUp) {
           var bundle = PRODUCTS[BUNDLE];
-          var delta = bundle.price - total;
+          // Only the libraries count towards the upgrade: the guide stays in the cart.
+          var delta = bundle.price - partsIn.reduce(function (s, k) { return s + PRODUCTS[k].price; }, 0);
           upEl.innerHTML =
-            '<div class="up-info"><b>Or take ' + bundle.label + " · " + fmt(bundle.price) + "</b><span>" +
-            (delta > 0
+            '<div class="up-info"><b>' + (partsIn.length ? "Or take " : "Add ") + bundle.label + " · " + fmt(bundle.price) + "</b><span>" +
+            (!partsIn.length
+              ? "All three libraries: presentation, drafting and contracts."
+              : delta > 0
               ? "Add the remaining " + (missing.length === 1 ? "library" : missing.length + " libraries") +
                 " for just " + fmt(delta) + " more."
               : "Everything above, and you save " + fmt(-delta) + ".") +
             " Lifetime updates on all of it.</span></div>" +
-            '<button type="button" class="up-btn">Upgrade</button>';
+            '<button type="button" class="up-btn">' + (partsIn.length ? "Upgrade" : "Add") + "</button>";
           upEl.querySelector(".up-btn").addEventListener("click", function () {
             addToCart(BUNDLE);
             if (window.dalTrack) dalTrack("cart_upgrade", { product: bundle.label });
@@ -364,7 +385,7 @@
         var orderRes = await fetch("/api/create-order", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ products: cart, coupon: coupon.code }),
+          body: JSON.stringify({ products: cart, coupon: coupon.code, name: name }),
         });
         var order = await orderRes.json();
         if (!order.ok) throw new Error(order.message || "Could not start checkout. Please try again in a minute.");

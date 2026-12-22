@@ -63,6 +63,11 @@ const FILES = {
   contracts: [
     { key: "contracts/Contracts.zip", label: "11 Contract Templates", gb: 0.0, group: "Contracts" },
   ],
+  // One PDF, no START HERE: the book is its own guide. Not in the bundle.
+  // `stamp`: never handed over as is; see licensedCopy() below.
+  lighting: [
+    { key: "lighting/Interior-Lighting-Guide.pdf", label: "Interior Lighting Guide (PDF)", gb: 0.01, group: "Interior Lighting Guide", stamp: true },
+  ],
 };
 // The bundle gets its own guide rather than the three separate ones, then
 // every archive from all three libraries.
@@ -107,7 +112,7 @@ const encodePath = (p) => p.split("/").map(rfc3986).join("/");
 const hmac = (key, data) => crypto.createHmac("sha256", key).update(data).digest();
 const sha256hex = (data) => crypto.createHash("sha256").update(data).digest("hex");
 
-function presign(key, expiresSeconds = PRESIGN_TTL_SECONDS) {
+function presign(key, expiresSeconds = PRESIGN_TTL_SECONDS, method = "GET") {
   const host = `${R2_ACCOUNT_ID}.r2.cloudflarestorage.com`;
   const now = new Date();
   const amzDate = now.toISOString().replace(/[:-]|\.\d{3}/g, "");
@@ -128,7 +133,7 @@ function presign(key, expiresSeconds = PRESIGN_TTL_SECONDS) {
     .join("&");
 
   const canonicalRequest = [
-    "GET",
+    method,
     canonicalUri,
     query,
     `host:${host}\n`,
@@ -226,9 +231,59 @@ async function spendRedemption(token) {
   }
 }
 
+// ── licensed copies ──────────────────────────────────────────────────────
+// A file marked `stamp` is never sent as the master. Each download stamps the
+// buyer's name, email and order on every page, uploads that copy under
+// licensed/<paymentId>/ and sends the buyer there. Uploading is not optional:
+// a Netlify Function cannot return a 6 MB body itself.
+//
+// ponytail: a visible line, not DRM. It names whose copy a shared file is;
+// anyone determined can still edit it out of a PDF.
+const { PDFDocument, StandardFonts, rgb, ParseSpeeds } = require("pdf-lib");
+
+// Helvetica only covers Latin-1, and a name typed in Devanagari would throw
+// mid-download, so keep plain ASCII. The email and order still identify them.
+const ascii = (s) => String(s || "").normalize("NFKD").replace(/[^\x20-\x7E]/g, "").replace(/\s+/g, " ").trim();
+
+function licenceLine({ name, email, paymentId }) {
+  const who = [ascii(name), ascii(email)].filter(Boolean).join(", ") || "the buyer";
+  return `Licensed to ${who}, order ${ascii(paymentId)}. For the licensee's own use only: not to be shared, uploaded or resold.`;
+}
+
+// pdf-lib yields to the event loop every 100 objects by default, which takes
+// the 116-page guide from 0.3 s to 4 s. Inside a 10 s function, no yielding.
+async function stampPdf(bytes, line) {
+  const doc = await PDFDocument.load(bytes, { updateMetadata: false, parseSpeed: ParseSpeeds.Fastest });
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  for (const page of doc.getPages()) {
+    const { width } = page.getSize();
+    // 6 pt, shrunk to fit a long name, in the bottom margin under the book's
+    // own footer (which sits 30 to 37 pt above the edge).
+    const size = Math.min(6, (width - 60) / font.widthOfTextAtSize(line, 1));
+    const x = (width - font.widthOfTextAtSize(line, size)) / 2;
+    page.drawText(line, { x, y: 14, size, font, color: rgb(0.42, 0.42, 0.42) });
+  }
+  doc.setSubject(line);
+  return doc.save({ objectsPerTick: Infinity });
+}
+
+async function licensedCopy(key, who) {
+  const master = await fetch(presign(key, 300));
+  if (!master.ok) throw new Error(`master ${key}: HTTP ${master.status}`);
+  const pdf = await stampPdf(new Uint8Array(await master.arrayBuffer()), licenceLine(who));
+  const copy = `licensed/${String(who.paymentId).replace(/[^\w]/g, "")}/${key.split("/").pop()}`;
+  const put = await fetch(presign(copy, 300, "PUT"), {
+    method: "PUT",
+    body: pdf,
+    headers: { "Content-Type": "application/pdf" },
+  });
+  if (!put.ok) throw new Error(`upload ${copy}: HTTP ${put.status}`);
+  return copy;
+}
+
 // Label and size for a key, so the confirm page can name what it is about to
 // hand over instead of showing a bare object path.
-const ALL_FILES = [START.architecture, ...FILES.drafting, ...FILES.presentation, ...FILES.contracts];
+const ALL_FILES = [START.architecture, ...FILES.drafting, ...FILES.presentation, ...FILES.contracts, ...FILES.lighting];
 const fileByKey = (key) =>
   ALL_FILES.find((f) => f.key === key) || { key, label: key.split("/").pop(), gb: 0 };
 
@@ -241,6 +296,9 @@ module.exports = {
   peekRedemption,
   spendRedemption,
   fileByKey,
+  licenceLine,
+  stampPdf,
+  licensedCopy,
   LINK_TTL_DAYS,
   MAX_REDEMPTIONS,
   PRESIGN_TTL_SECONDS,

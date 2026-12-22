@@ -22,7 +22,7 @@
     ".nav-drop-menu a.all{ border-top:1px solid var(--line,#ddd); margin-top:.3rem; border-radius:0 0 9px 9px; color:var(--ink-soft,#666); font-size:.84rem; }" +
     /* Phone menu. Every page's own CSS gives `.nav nav a` a top border and padding,
        which also hit the dropdown rows; these rules (injected last, higher specificity)
-       turn it into one list: a PRODUCTS label, four priced rows, then plain links. */
+       turn it into one list: a PRODUCTS label, five priced rows, then plain links. */
     "@media (max-width:720px){" +
     "  .nav[data-open='true'] nav{ max-height:calc(100svh - 6rem); overflow-y:auto; }" +
     "  .nav .nav-drop{ display:block; }" +
@@ -63,6 +63,7 @@
     '<a href="/presentation-library.html"><b>Presentation Library</b><span class="p">₹1,199</span></a>' +
     '<a href="/drafting-library.html"><b>Drafting Library</b><span class="p">₹1,199</span></a>' +
     '<a href="/contracts-billing.html"><b>Contracts</b><span class="p">₹799</span></a>' +
+    '<a href="/interior-lighting-guide.html"><b>Interior Lighting Guide</b><span class="p">₹1,499</span></a>' +
     '<a class="all" href="' + link.getAttribute("href") + '">All products →</a>');
 
   // Studio tools sit right after Products on every store page.

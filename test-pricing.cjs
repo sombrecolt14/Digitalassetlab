@@ -50,4 +50,12 @@ assert.equal(resolveProducts({ products: ["nope"] }), null, "unknown key must no
 assert.deepEqual(resolveProducts({ products: ["contracts"] }).keys, ["contracts"]);
 assert.deepEqual(resolveProducts({ product: "architecture" }).keys, ["architecture"], "legacy single key still works");
 
-console.log("pricing ok — bundle 1899, NEW15 1614, NEW5 1804, expiry holds, empty cart resolves to nothing");
+// The lighting guide: ₹1,499, NEW5 applies, and it sits beside the bundle
+// rather than inside it, so the two add up.
+assert.equal(rupees(priceOf("lighting")), 1499);
+assert.equal(after("NEW5", false, "lighting"), 1424, "NEW5 on the guide, rounded to whole rupees");
+assert.equal(rupees(priceOf("architecture", "lighting")), 3398, "guide and bundle together");
+assert.equal(after("NEW5", false, "architecture", "lighting"), 3228);
+assert.deepEqual(resolveProducts({ products: ["lighting", "architecture"] }).keys, ["lighting", "architecture"]);
+
+console.log("pricing ok — bundle 1899, NEW15 1614, NEW5 1804, guide 1499 (NEW5 1424), expiry holds, empty cart resolves to nothing");

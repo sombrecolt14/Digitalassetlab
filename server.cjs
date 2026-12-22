@@ -81,6 +81,19 @@ const PRODUCTS = {
       "Lifetime Updates",
     ],
   },
+  // A book, sold on its own: not part of the bundle, and it can sit in the same
+  // cart as the bundle. Each buyer's copy is stamped with their name at download.
+  lighting: {
+    name: "Interior Lighting Guide",
+    amount: 149900, // ₹1,499 at launch; ₹1,999 is the list price shown struck
+    includes: [
+      "116 pages, A4, in six parts",
+      "27 chapters, from the brief to the handover",
+      "9 details drawn to build, with sizes in mm",
+      "8 templates to copy for each project",
+      "Every drawing printed true to the scale written on it",
+    ],
+  },
 };
 
 // The site's palette, resolved from the oklch tokens in dal.css to hex —
@@ -216,16 +229,21 @@ const processedPayments = new Set();
 // price and is wrong for anyone who used a coupon, so a receipt must never be
 // built from it. Returns null if the lookup fails; callers fall back.
 async function capturedAmount(paymentId) {
+  const d = await fetchPayment(paymentId);
+  return d && typeof d.amount === "number" ? d.amount : null;
+}
+
+// The payment as Razorpay holds it (amount, email, notes), or null.
+async function fetchPayment(paymentId) {
   if (!RAZORPAY_KEY_ID || !RAZORPAY_KEY_SECRET || !paymentId) return null;
   try {
     const auth = Buffer.from(`${RAZORPAY_KEY_ID}:${RAZORPAY_KEY_SECRET}`).toString("base64");
-    const r = await fetch(`https://api.razorpay.com/v1/payments/${paymentId}`, {
+    const r = await fetch(`https://api.razorpay.com/v1/payments/${encodeURIComponent(paymentId)}`, {
       headers: { Authorization: `Basic ${auth}` },
     });
-    const d = await r.json();
-    return typeof d.amount === "number" ? d.amount : null;
+    return r.ok ? await r.json() : null;
   } catch (error) {
-    console.error("Amount lookup error:", error.message);
+    console.error("Payment lookup error:", error.message);
     return null;
   }
 }
@@ -272,9 +290,11 @@ async function sendDeliveryEmail(toEmail, toName, paymentId, products, amountPai
   // One download box per purchased product. Each library is split into
   // per-category archives so nobody has to pull 36 GB to get one of them.
   const base = (SITE_URL || "https://digitalassetlab.in").replace(/\/$/, "");
+  let fileCount = 0;
   const downloadBlocks = products.map((product) => {
     const productKey = Object.keys(PRODUCTS).find((k) => PRODUCTS[k] === product);
     const files = (r2.configured() && r2.FILES[productKey]) || [];
+    fileCount += files.length;
 
     const body = files.length
       // Sub-headings only when a purchase spans more than one library, i.e. the
@@ -351,7 +371,7 @@ async function sendDeliveryEmail(toEmail, toName, paymentId, products, amountPai
         <tr><td style="padding:38px 32px 0;">
           <h1 style="font-family:${FONT};font-size:27px;font-weight:500;color:${C.ink};margin:0 0 10px;letter-spacing:-0.02em;line-height:1.2;">Your files are ready</h1>
           <p style="font-family:${FONT};font-size:15px;color:${C.inkSoft};margin:0;line-height:1.65;">
-            Hi ${toName || "there"}, thanks for your purchase. Everything is below, split by part so you only pull what you need.
+            Hi ${toName || "there"}, thanks for your purchase. ${fileCount > 1 ? "Everything is below, split by part so you only pull what you need." : "Your download is below."}
           </p>
         </td></tr>
 
@@ -621,7 +641,7 @@ const confirmPage = (token, file, left) => `<!doctype html>
   <div style="max-width:520px;margin:10vh auto;background:${C.surface};border:1px solid ${C.line};border-radius:14px;padding:40px 32px;text-align:center;">
     <p style="color:${C.inkSoft};font-size:12px;letter-spacing:1.5px;font-weight:600;margin:0 0 8px;">DIGITAL ASSET LAB</p>
     <h1 style="font-size:24px;margin:0 0 6px;color:${C.ink};font-weight:600;">${file.label}</h1>
-    <p style="color:${C.inkSoft};margin:0 0 28px;">${file.gb >= 0.1 ? file.gb + " GB &middot; " : ""}ZIP archive</p>
+    <p style="color:${C.inkSoft};margin:0 0 28px;">${file.gb >= 0.1 ? file.gb + " GB &middot; " : ""}${file.key.endsWith(".pdf") ? "PDF" : "ZIP archive"}</p>
     <form method="POST" action="/api/download/${token}">
       <button type="submit" style="background:${C.clay};color:#ffffff;font-family:${FONT};font-weight:500;font-size:15px;padding:14px 34px;border-radius:10px;border:0;cursor:pointer;">
         Start download
@@ -665,13 +685,36 @@ app.post("/api/download/:token", async (req, res) => {
     "🛠"
   ));
 
+  // A stamped file is built before a download is spent, so a failure costs
+  // the buyer nothing and they can simply try again.
+  let key = claim.key;
+  if (r2.fileByKey(key).stamp) {
+    if ((await r2.peekRedemption(token)).left <= 0) return res.status(429).type("html").send(limitPage());
+    try {
+      // No payment record (Razorpay down) still stamps the order id.
+      const pay = (await fetchPayment(claim.paymentId)) || {};
+      key = await r2.licensedCopy(key, {
+        name: (pay.notes && pay.notes.customer) || "",
+        email: pay.email || "",
+        paymentId: claim.paymentId,
+      });
+    } catch (err) {
+      console.error(`Licence stamp failed for ${claim.key} (${claim.paymentId}):`, err.message);
+      return res.status(503).type("html").send(linkPage(
+        "Your copy could not be prepared",
+        "Nothing was used up. Try the link again in a minute, or email support@digitalassetlab.in and we will send the file directly.",
+        "🛠"
+      ));
+    }
+  }
+
   const gate = await r2.spendRedemption(token);
   if (!gate.allowed) return res.status(429).type("html").send(limitPage());
 
-  console.log(`Download ${claim.key} for ${claim.paymentId} (use ${gate.used}/${r2.MAX_REDEMPTIONS})`);
+  console.log(`Download ${key} for ${claim.paymentId} (use ${gate.used}/${r2.MAX_REDEMPTIONS})`);
   res.set("Cache-Control", "no-store");
   // 303 so the browser turns the POST into a GET for the R2 URL.
-  return res.redirect(303, r2.presign(claim.key));
+  return res.redirect(303, r2.presign(key));
 });
 
 // ── resend a lost download link ───────────────────────────────────────────
@@ -813,7 +856,9 @@ app.post("/api/create-order", async (req, res) => {
         notes: {
           product: description,         // human-readable in the Razorpay dashboard
           products: sel.keys.join(","), // machine-readable keys for the webhook
-          coupon: coupon.valid ? coupon.code : ""
+          coupon: coupon.valid ? coupon.code : "",
+          // The name a stamped PDF is licensed to. Razorpay keeps the email itself.
+          customer: String((req.body && req.body.name) || "").trim().slice(0, 80)
         }
       })
     });
