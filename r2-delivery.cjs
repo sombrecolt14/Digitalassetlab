@@ -44,7 +44,7 @@ const START = {
 // read as filler; a colon or a comma says the same thing.
 const FILES = {
   drafting: [
-    { key: "drafting/01-CAD-Blocks.zip", label: "CAD Blocks", gb: 0.43, group: "The Drafting Library" },
+    { key: "drafting/01-CAD-Blocks.zip", label: "CAD Blocks", gb: 0.41, group: "The Drafting Library" },
     { key: "drafting/02-SketchUp-Interior-Scenes.zip", label: "SketchUp: Interior Scenes", gb: 6.52, group: "The Drafting Library" },
     { key: "drafting/03-SketchUp-Exterior-and-Architecture.zip", label: "SketchUp: Exterior & Architecture", gb: 2.69, group: "The Drafting Library" },
     { key: "drafting/04-SketchUp-Furniture.zip", label: "SketchUp: Furniture", gb: 3.02, group: "The Drafting Library" },
@@ -53,6 +53,7 @@ const FILES = {
     { key: "drafting/07-SketchUp-Decor-Props-and-People.zip", label: "SketchUp: Decor, Props & People", gb: 1.56, group: "The Drafting Library" },
     { key: "drafting/08-SketchUp-Materials-and-Textures.zip", label: "SketchUp: Materials & Textures", gb: 5.18, group: "The Drafting Library" },
     { key: "drafting/09-Floor-Plans-and-Drawings.zip", label: "Floor Plans, Structural & Construction Details", gb: 1.59, group: "The Drafting Library" },
+    { key: "drafting/10-CAD-Dynamic-Blocks.zip", label: "CAD: Dynamic Blocks", gb: 1.05, group: "The Drafting Library" },
   ],
   presentation: [
     { key: "presentation/01-Commercial-Design-Guides.zip", label: "13 Commercial Design Guides", gb: 0.54, group: "The Presentation Library" },

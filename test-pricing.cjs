@@ -14,40 +14,40 @@ const after = (code, open, ...keys) => {
 };
 
 // Catalogue
-assert.equal(rupees(priceOf("architecture")), 1899);
-assert.equal(rupees(priceOf("presentation", "drafting", "contracts")), 3197);
+assert.equal(rupees(priceOf("architecture")), 2399);
+assert.equal(rupees(priceOf("presentation", "drafting", "contracts")), 3497);
 
 // The advertised drops
-assert.equal(after("NEW15", true, "architecture"), 1614, "NEW15 on the bundle");
-assert.equal(after("NEW5", true, "architecture"), 1804, "NEW5 on the bundle");
+assert.equal(after("NEW15", true, "architecture"), 2039, "NEW15 on the bundle");
+assert.equal(after("NEW5", true, "architecture"), 2279, "NEW5 on the bundle");
 
 // Codes are case- and whitespace-insensitive, because buyers paste them
-assert.equal(after(" new15 ", true, "architecture"), 1614);
+assert.equal(after(" new15 ", true, "architecture"), 2039);
 
-// Discounts land on whole rupees — nobody is billed 1,614.15
-assert.equal(discountFor(189900, 15) % 100, 0);
+// Discounts land on whole rupees — nobody is billed 2,039.15
+assert.equal(discountFor(239900, 15) % 100, 0);
 assert.equal(discountFor(199800, 15), 30000);
 
 // Launch-only expiry: NEW15 dies with the last spot, NEW5 carries on
 assert.equal(couponRule("NEW15", false).valid, false);
 assert.equal(couponRule("NEW15", false).reason, "expired");
-assert.equal(after("NEW15", false, "architecture"), 1899, "expired code charges full price");
-assert.equal(after("NEW5", false, "architecture"), 1804, "NEW5 outlives the launch");
+assert.equal(after("NEW15", false, "architecture"), 2399, "expired code charges full price");
+assert.equal(after("NEW5", false, "architecture"), 2279, "NEW5 outlives the launch");
 
 // Anything else is worth nothing
 assert.equal(couponRule("FREE", true).valid, false);
 assert.equal(couponRule("", true).valid, false);
-assert.equal(after("FREE", true, "architecture"), 1899);
+assert.equal(after("FREE", true, "architecture"), 2399);
 
 // Codes apply to part-carts too
 assert.equal(after("NEW15", true, "presentation", "contracts"), 1698);
 
 // An empty cart resolves to nothing, never to a default product. Billing a
-// buyer ₹1,899 for a bundle they never chose is the expensive failure here.
+// buyer ₹2,399 for a bundle they never chose is the expensive failure here.
 assert.equal(resolveProducts({}), null, "empty body must not resolve");
 assert.equal(resolveProducts({ products: [] }), null, "empty cart must not resolve");
 assert.equal(resolveProducts({ products: ["nope"] }), null, "unknown key must not resolve");
 assert.deepEqual(resolveProducts({ products: ["contracts"] }).keys, ["contracts"]);
 assert.deepEqual(resolveProducts({ product: "architecture" }).keys, ["architecture"], "legacy single key still works");
 
-console.log("pricing ok — bundle 1899, NEW15 1614, NEW5 1804, expiry holds, empty cart resolves to nothing");
+console.log("pricing ok: bundle 2399, NEW15 2039, NEW5 2279, expiry holds, empty cart resolves to nothing");

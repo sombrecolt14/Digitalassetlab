@@ -26,11 +26,11 @@ const {
 
 // Product catalog — prices live server-side only, never trusted from the client.
 // "architecture" is the full bundle; the other three are the same libraries
-// sold separately (₹3,197 apart, ₹1,899 together).
+// sold separately (₹3,497 apart, ₹2,399 together).
 const PRODUCTS = {
   architecture: {
     name: "The Architecture Bundle",
-    amount: 189900, // ₹1,899 in paise
+    amount: 239900, // ₹2,399 in paise
     downloadUrl: process.env.ARCH_DOWNLOAD_URL || "",
     includes: [
       "The Presentation Library: mood boards, styles, full material system",
@@ -56,7 +56,7 @@ const PRODUCTS = {
   },
   drafting: {
     name: "The Drafting Library",
-    amount: 119900, // ₹1,199
+    amount: 149900, // ₹1,499
     downloadUrl: process.env.DRAFTING_DOWNLOAD_URL || "",
     includes: [
       "CAD block templates: furniture, openings, kitchen, bath, entourage",
@@ -710,11 +710,18 @@ app.post("/api/resend", async (req, res) => {
 
   try {
     const auth = Buffer.from(`${RAZORPAY_KEY_ID}:${RAZORPAY_KEY_SECRET}`).toString("base64");
-    const r = await fetch("https://api.razorpay.com/v1/payments?count=100", {
-      headers: { Authorization: `Basic ${auth}` },
-    });
-    const d = await r.json();
-    const paid = (d.items || []).filter(
+    // Page through every payment: the first 100 alone would miss early buyers.
+    // ponytail: capped at 2,000 payments (20 calls); move to a stored order list past that.
+    const all = [];
+    for (let skip = 0; skip < 2000; skip += 100) {
+      const r = await fetch(`https://api.razorpay.com/v1/payments?count=100&skip=${skip}`, {
+        headers: { Authorization: `Basic ${auth}` },
+      });
+      const items = (await r.json()).items || [];
+      all.push(...items);
+      if (items.length < 100) break;
+    }
+    const paid = all.filter(
       (p) => p.status === "captured" && String(p.email || "").toLowerCase() === email
     );
     if (!paid.length) {
