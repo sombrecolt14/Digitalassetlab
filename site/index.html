@@ -294,29 +294,6 @@
   .faq details p{ padding-bottom:1.2rem; color:var(--ink-soft); font-size:.95rem; max-width:60ch; }
   .faq details a{ font-weight:600; color:var(--ink); border-bottom:1.5px solid var(--pop); }
 
-  /* ── vote band ── */
-  .band{ background:var(--ink); color:var(--paper); }
-  .band-inner{ display:grid; grid-template-columns:1.2fr 1fr; gap:3rem; align-items:center; padding-block:clamp(3.5rem, 7vh, 5.5rem); }
-  .band h2{ font-size:clamp(1.8rem, 3.2vw, 2.6rem); font-weight:750; letter-spacing:-0.02em; line-height:1.1; }
-  .band p{ margin-top:.8rem; color:oklch(75% 0.01 260); max-width:36rem; }
-  .vote-chips{ display:flex; flex-wrap:wrap; gap:.6rem; margin-top:1.4rem; }
-  .vote-chips span{
-    font-size:.85rem; font-weight:600; padding:.5rem 1rem; border-radius:999px;
-    border:1.5px solid oklch(96% 0.004 250 / .35); color:oklch(88% 0.008 255);
-    cursor:pointer; transition:border-color .2s, background .2s;
-  }
-  .vote-chips span:hover{ border-color:var(--paper); background:oklch(96% 0.004 250 / .08); }
-  .band form{ display:flex; gap:.7rem; }
-  .band input{
-    flex:1; min-width:0; font:inherit; font-size:1rem;
-    padding:.85rem 1.2rem; border-radius:999px;
-    border:1.5px solid oklch(96% 0.004 250 / .3); background:oklch(96% 0.004 250 / .08);
-    color:var(--paper);
-  }
-  .band input::placeholder{ color:oklch(75% 0.01 260); }
-  .band input:focus{ outline:2px solid var(--paper); outline-offset:1px; }
-  .band .btn{ background:var(--paper); color:var(--ink); }
-  .band .fine{ font-size:.78rem; margin-top:.7rem; color:oklch(65% 0.01 260); }
 
   /* ── footer ── */
   footer{ border-top:1px solid var(--line); padding-block:3rem 2.2rem; font-size:.9rem; color:var(--ink-soft); }
@@ -386,7 +363,6 @@
     .hero-deal{ order:5 } .hero-cta{ order:6 } .hero .fine{ order:7 }
     .feature-grid{ grid-template-columns:1fr; }
     .spread{ max-width:440px; }
-    .band-inner{ grid-template-columns:1fr; }
     .how-row{ grid-template-columns:1fr; gap:1.6rem; }
     .faq-grid{ grid-template-columns:1fr; }
     .foot-grid{ grid-template-columns:1fr 1fr; }
@@ -410,7 +386,6 @@
     .announce .xtra{ display:none; }
     .shelf{ grid-template-columns:repeat(2, 1fr); }
     .box.propose{ grid-column:span 2; aspect-ratio:auto; padding-block:2rem; }
-    .band form{ flex-direction:column; }
     /* phones: price and button straight after the promise, boards after them */
     .hero-deal{ order:4 } .hero-cta{ order:5 } .hero .fine{ order:6 } .fan{ order:7 }
   }
@@ -422,25 +397,51 @@
   @media (prefers-reduced-motion: reduce){ .nav nav, .nav-toggle span, .nav-toggle span::before, .nav-toggle span::after{ transition:none; } }
 </style>
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/header.css">
 </head>
 <body>
 
 <div class="announce" data-launch>Launch price has ended · code <b>LAB5</b> takes <b>5% off</b></div>
 
-<header class="site">
-  <div class="wrap nav">
-    <a class="wordmark" href="#"><svg class="mark" viewBox="0 0 120 120" aria-hidden="true"><path d="M31 98 V22 H69 A20 20 0 0 1 89 42 V98 H73.5 V54 A13.5 13.5 0 0 0 46.5 54 V98 Z" fill="currentColor"/></svg>Digital Asset Lab</a>
-    <nav>
-      <a href="#shelf">Products</a>
-      <a href="#how">How it works</a>
-      <a href="#faq">FAQ</a>
-      <a href="#next">What's next</a>
+<header class="tb">
+  <div class="tb-bar">
+    <a class="tb-mark" href="/"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M31 98 V22 H69 A20 20 0 0 1 89 42 V98 H73.5 V54 A13.5 13.5 0 0 0 46.5 54 V98 Z" fill="currentColor"/></svg>Digital Asset Lab</a>
+    <nav class="tb-nav" id="tb-nav" aria-label="Main">
+      <a class="tb-new-m" href="/interior-lighting-guide.html">New launch: Interior Lighting Guide</a>
+      <div class="tb-item">
+        <button class="tb-trigger" type="button" aria-expanded="false" aria-controls="tb-products">Products</button>
+        <div class="tb-panel tb-products" id="tb-products">
+          <a class="tb-feature" href="/architecture-bundle.html"><img src="/assets/thumbs/bundle-wide.webp" alt="" width="640" height="480" loading="lazy"><span class="t"><b>The Architecture Bundle</b><span class="d">All three libraries: presentation, drafting and contracts.</span><span class="p">₹2,399<s>₹3,697</s></span></span></a>
+          <div class="tb-list">
+            <p class="tb-head">On their own</p>
+            <a href="/presentation-library.html"><img src="/assets/thumbs/presentation.webp" alt="" width="400" height="400" loading="lazy"><span><b>Presentation Library</b><small>Mood boards, styles and materials</small></span><em>₹1,299</em></a>
+            <a href="/drafting-library.html"><img src="/assets/thumbs/drafting.webp" alt="" width="400" height="400" loading="lazy"><span><b>Drafting Library</b><small>CAD blocks, SketchUp models, textures</small></span><em>₹1,499</em></a>
+            <a href="/contracts-billing.html"><img src="/assets/thumbs/contracts.webp" alt="" width="400" height="400" loading="lazy"><span><b>Contracts</b><small>11 contract templates, 155 pages</small></span><em>₹899</em></a>
+            <p class="tb-head">Book</p>
+            <a href="/interior-lighting-guide.html"><img src="/assets/thumbs/lighting.webp" alt="" width="400" height="400" loading="lazy"><span><b>Interior Lighting Guide</b><small>116-page book on lighting homes</small></span><em>₹1,499</em></a>
+          </div>
+          <a class="tb-all" href="/products.html">All products <span>Compare all five</span></a>
+        </div>
+      </div>
+      <div class="tb-item tb-tools">
+        <button class="tb-trigger" type="button" aria-expanded="false" aria-controls="tb-tools">Studio tools</button>
+        <div class="tb-panel tb-tools-panel" id="tb-tools">
+          <div class="tb-list">
+            <a href="/budget-planner.html"><span><b>Budget Planner</b><small>Room-by-room budgets and a client report</small></span><em>Coming soon</em></a>
+            <a href="/invoice-generator.html"><span><b>Invoice Generator</b><small>GST invoices for design fees</small></span><em>Coming soon</em></a>
+            <a href="/site-tracker.html"><span><b>Site Tracker</b><small>Site visits, snags and visit reports</small></span><em>Coming soon</em></a>
+          </div>
+          <a class="tb-all" href="/studio-tools.html">All studio tools <span>Join the list</span></a>
+        </div>
+        <a class="tb-phone-row" href="/studio-tools.html">Studio tools<small>Coming soon</small></a>
+      </div>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
     </nav>
-    <a class="btn small" href="#architecture">Get the bundle · ₹2,399</a>
-    <a class="cart" href="/checkout.html" aria-label="View cart">
-      <svg viewBox="0 0 24 24"><path d="M6 8h12l-1.2 11a2 2 0 0 1-2 1.8H9.2a2 2 0 0 1-2-1.8L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
-    </a>
-    <button class="nav-toggle" aria-label="Open menu" aria-expanded="false"><span></span></button>
+    <a class="tb-new" href="/interior-lighting-guide.html" aria-label="New launch: Interior Lighting Guide">New launch</a>
+    <a class="tb-buy" href="#architecture">Get the bundle · ₹2,399</a>
+    <a class="tb-cart" href="/checkout.html" aria-label="View cart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1.2 11a2 2 0 0 1-2 1.8H9.2a2 2 0 0 1-2-1.8L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></a>
+    <button class="tb-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="tb-nav"><span></span></button>
   </div>
 </header>
 
@@ -548,7 +549,7 @@
         </div>
         <div class="label"><h3>Interior Lighting Guide</h3><p class="sub">116-page book · 9 details · 8 templates</p></div>
       </a>
-      <a class="box propose reveal" href="#next" style="transition-delay:.24s">
+      <a class="box propose reveal" href="/contact.html" style="transition-delay:.24s">
         <div>
           <div class="plus">+</div>
           <h3>Propose a bundle</h3>
@@ -612,28 +613,6 @@
   </div>
 </section>
 
-<section class="band" id="next">
-  <div class="wrap band-inner">
-    <div class="reveal">
-      <h2>You decide what leaves the lab next.</h2>
-      <p>The next bundles are chosen with the list. Join to vote on what we build, and get launch pricing before it goes up.</p>
-      <div class="vote-chips" aria-label="Bundle ideas under consideration">
-        <span>Festival marketing pack</span>
-        <span>Wedding invite pack</span>
-        <span>Carousel bundle</span>
-        <span>Resume &amp; LinkedIn kit</span>
-        <span>Real-estate kit</span>
-      </div>
-    </div>
-    <div class="reveal">
-      <form data-subscribe>
-        <input type="email" name="email" required placeholder="you@example.com" aria-label="Email address">
-        <button class="btn" type="submit">Join the lab list</button>
-      </form>
-      <p class="fine">No spam. Unsubscribe anytime.</p>
-    </div>
-  </div>
-</section>
 
 <footer>
   <div class="wrap">
@@ -644,7 +623,7 @@
       </div>
       <div>
         <h4>Products</h4>
-        <ul><li><a href="/architecture-bundle.html">The Architecture Bundle</a></li><li><a href="#next">Upcoming bundles</a></li></ul>
+        <ul><li><a href="/architecture-bundle.html">The Architecture Bundle</a></li><li><a href="/products.html">All products</a></li></ul>
       </div>
       <div>
         <h4>Support</h4>

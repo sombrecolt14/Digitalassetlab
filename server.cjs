@@ -212,7 +212,16 @@ function resolveProducts(body) {
   if (!keys.length || !keys.every((k) => PRODUCTS[k])) return null;
   return { keys, items: keys.map((k) => PRODUCTS[k]) };
 }
-const totalAmount = (items) => items.reduce((sum, p) => sum + p.amount, 0);
+// The guide is ₹1,299 instead of ₹1,499 when the bundle is in the same cart
+// (the add-on offered at checkout). Every total routes through here, so the
+// coupon check, the Razorpay order and the receipts all agree.
+const GUIDE_WITH_BUNDLE = 129900;
+const totalAmount = (items) => {
+  const sum = items.reduce((s, p) => s + p.amount, 0);
+  return items.includes(PRODUCTS.architecture) && items.includes(PRODUCTS.lighting)
+    ? sum - (PRODUCTS.lighting.amount - GUIDE_WITH_BUNDLE)
+    : sum;
+};
 const totalLabel = (items) => `₹${(totalAmount(items) / 100).toLocaleString("en-IN")}`;
 
 // Guards against double-sending when both browser verification and the

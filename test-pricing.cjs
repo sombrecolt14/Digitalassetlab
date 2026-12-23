@@ -51,12 +51,15 @@ assert.equal(resolveProducts({ products: ["nope"] }), null, "unknown key must no
 assert.deepEqual(resolveProducts({ products: ["contracts"] }).keys, ["contracts"]);
 assert.deepEqual(resolveProducts({ product: "architecture" }).keys, ["architecture"], "legacy single key still works");
 
-// The lighting guide: ₹1,499, LAB5 applies, and it sits beside the bundle
-// rather than inside it, so the two add up.
+// The lighting guide: ₹1,499 on its own, LAB5 applies, and it sits beside the
+// bundle rather than inside it. Next to the bundle it is the ₹1,299 add-on.
 assert.equal(rupees(priceOf("lighting")), 1499);
 assert.equal(after("LAB5", false, "lighting"), 1424, "LAB5 on the guide, rounded to whole rupees");
-assert.equal(rupees(priceOf("architecture", "lighting")), 3898, "guide and bundle together");
-assert.equal(after("LAB5", false, "architecture", "lighting"), 3703);
+assert.equal(rupees(priceOf("architecture", "lighting")), 3698, "bundle plus the ₹1,299 add-on");
+assert.equal(rupees(priceOf("lighting", "architecture")), 3698, "order in the cart doesn't matter");
+assert.equal(after("LAB5", false, "architecture", "lighting"), 3513, "LAB5 applies to the whole order, add-on included");
+assert.equal(rupees(priceOf("presentation", "lighting")), 2798, "no add-on price without the bundle");
+assert.equal(rupees(priceOf("presentation", "drafting", "contracts", "lighting")), 5196, "all three parts is not the bundle");
 assert.deepEqual(resolveProducts({ products: ["lighting", "architecture"] }).keys, ["lighting", "architecture"]);
 
-console.log("pricing ok: bundle 2399, NEW15 2039, LAB5 2279, guide 1499 (LAB5 1424), expiry holds, empty cart resolves to nothing");
+console.log("pricing ok: bundle 2399, NEW15 2039, LAB5 2279, guide 1499 (LAB5 1424), bundle + guide 3698 (LAB5 3513), expiry holds, empty cart resolves to nothing");

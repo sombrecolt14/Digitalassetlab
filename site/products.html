@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>All products | Digital Asset Lab</title>
+<meta name="description" content="Every Digital Asset Lab product in one place: the Architecture Bundle, the Presentation, Drafting and Contracts libraries, and the Interior Lighting Guide, with prices.">
+<link rel="canonical" href="https://digitalassetlab.in/products.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Digital Asset Lab">
+<meta property="og:title" content="All products | Digital Asset Lab">
+<meta property="og:description" content="The Architecture Bundle, three libraries and the Interior Lighting Guide, with prices.">
+<meta property="og:url" content="https://digitalassetlab.in/products.html">
+<meta property="og:image" content="https://digitalassetlab.in/assets/thumbs/bundle-large.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/dal.css">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<style>
+  .pp-head{ padding-block:clamp(2.2rem, 6vh, 3.4rem) clamp(1.8rem, 4vh, 2.6rem); }
+  .pp-crumb{ color:var(--ink-soft); font-size:.92rem; } .pp-crumb b{ color:var(--ink); font-weight:600; }
+  .pp-crumb a:hover{ text-decoration:underline; text-underline-offset:3px; }
+  .pp-head h1{ margin-top:1.3rem; font-size:clamp(2.6rem, 5.4vw, 4.4rem); font-weight:300; letter-spacing:-0.04em; line-height:1; }
+  .pp-head p{ margin-top:1rem; max-width:44ch; font-size:1.08rem; line-height:1.6; color:var(--ink-soft); }
+  .pp-sec{ border-top:1px solid var(--line); padding-block:clamp(2rem, 5vh, 3rem); }
+  .pp-sec > .wrap > h2{ font-size:.95rem; font-weight:700; margin-bottom:1.4rem; }
+  .pp-sec > .wrap > h2 span{ font-weight:400; color:var(--ink-soft); margin-left:.5rem; }
+  .pp-feature{ display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.05fr); gap:clamp(1.6rem, 4vw, 3.6rem); align-items:center; }
+  .pp-feature > a img{ display:block; width:100%; height:auto; aspect-ratio:5 / 4; object-fit:cover; border-radius:var(--radius); }
+  .pp-feature h3{ font-size:clamp(1.9rem, 3.4vw, 2.7rem); font-weight:700; letter-spacing:-0.025em; line-height:1.05; }
+  .pp-feature h3 a:hover{ text-decoration:underline; text-underline-offset:4px; text-decoration-thickness:2px; }
+  .pp-feature > div > p{ margin-top:.9rem; font-size:1.05rem; color:var(--ink-soft); max-width:38ch; }
+  .pp-parts{ margin:1.5rem 0 0; padding:0; list-style:none; border-top:2px solid var(--ink); }
+  .pp-parts li{ display:flex; justify-content:space-between; gap:1rem; padding:.75rem 0; border-bottom:1px solid var(--line); font-size:.95rem; }
+  .pp-parts li span{ color:var(--ink-soft); font-variant-numeric:tabular-nums; }
+  .pp-buy{ display:flex; align-items:center; flex-wrap:wrap; gap:1rem 1.6rem; margin-top:1.6rem; }
+  .pp-price{ font-size:2rem; font-weight:330; letter-spacing:-0.03em; line-height:1; font-variant-numeric:tabular-nums; }
+  .pp-price small{ display:block; margin-top:.35rem; font-size:.8rem; letter-spacing:0; color:var(--ink-soft); }
+  .pp-price s{ margin-right:.3rem; }
+  .pp-btns{ display:flex; flex-wrap:wrap; gap:.6rem; }
+  .pp-row{ display:grid; grid-template-columns:6.5rem minmax(0, 1fr) auto; gap:1.4rem; align-items:center; padding:1.1rem 0; }
+  .pp-row + .pp-row{ border-top:1px solid var(--line); }
+  .pp-row > a img{ display:block; width:6.5rem; height:6.5rem; border-radius:10px; object-fit:cover; transition:transform .4s var(--eo); }
+  @media (hover:hover) and (pointer:fine){ .pp-row > a:hover img{ transform:translateY(-3px); } }
+  .pp-row h3{ font-size:1.2rem; font-weight:700; letter-spacing:-0.01em; }
+  .pp-row h3 a:hover{ text-decoration:underline; text-underline-offset:3px; }
+  .pp-row p{ margin-top:.3rem; color:var(--ink-soft); font-size:.95rem; max-width:52ch; }
+  .pp-side{ display:flex; align-items:center; gap:1.2rem; }
+  .pp-side b{ font-size:1.15rem; font-weight:600; font-variant-numeric:tabular-nums; }
+  .pp-side s{ display:block; font-size:.8rem; font-weight:400; color:var(--ink-soft); }
+  .pp-note{ margin-top:1rem; font-size:.9rem; color:var(--ink-soft); }
+  .pp-note a{ color:var(--ink); text-decoration:underline; text-underline-offset:3px; }
+  .pp-tools .pp-row{ grid-template-columns:minmax(0, 1fr) auto; }
+  .pp-soon{ font-size:.88rem; color:var(--ink-soft); }
+  .pp-sec a:focus-visible, .pp-sec button:focus-visible{ outline:2px solid var(--clay); outline-offset:3px; }
+  @media (max-width: 760px){
+    .pp-feature{ grid-template-columns:1fr; }
+    .pp-row{ grid-template-columns:4.5rem minmax(0, 1fr); gap:.4rem 1rem; align-items:start; }
+    .pp-row > a{ grid-row:span 2; }
+    .pp-row > a img{ width:4.5rem; height:4.5rem; }
+    .pp-side{ grid-column:2; justify-content:space-between; margin-top:.5rem; }
+    .pp-row .btn.small{ display:inline-flex; }
+    .pp-tools .pp-row{ grid-template-columns:1fr; }
+    .pp-tools .pp-side{ grid-column:1; margin-top:0; }
+  }
+</style>
+<link rel="stylesheet" href="/header.css">
+</head>
+<body>
+<div class="announce" data-launch>Code <b>LAB5</b> takes <b>5% off</b></div>
+
+<header class="tb">
+  <div class="tb-bar">
+    <a class="tb-mark" href="/"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M31 98 V22 H69 A20 20 0 0 1 89 42 V98 H73.5 V54 A13.5 13.5 0 0 0 46.5 54 V98 Z" fill="currentColor"/></svg>Digital Asset Lab</a>
+    <nav class="tb-nav" id="tb-nav" aria-label="Main">
+      <a class="tb-new-m" href="/interior-lighting-guide.html">New launch: Interior Lighting Guide</a>
+      <div class="tb-item">
+        <button class="tb-trigger" type="button" aria-expanded="false" aria-controls="tb-products">Products</button>
+        <div class="tb-panel tb-products" id="tb-products">
+          <a class="tb-feature" href="/architecture-bundle.html"><img src="/assets/thumbs/bundle-wide.webp" alt="" width="640" height="480" loading="lazy"><span class="t"><b>The Architecture Bundle</b><span class="d">All three libraries: presentation, drafting and contracts.</span><span class="p">₹2,399<s>₹3,697</s></span></span></a>
+          <div class="tb-list">
+            <p class="tb-head">On their own</p>
+            <a href="/presentation-library.html"><img src="/assets/thumbs/presentation.webp" alt="" width="400" height="400" loading="lazy"><span><b>Presentation Library</b><small>Mood boards, styles and materials</small></span><em>₹1,299</em></a>
+            <a href="/drafting-library.html"><img src="/assets/thumbs/drafting.webp" alt="" width="400" height="400" loading="lazy"><span><b>Drafting Library</b><small>CAD blocks, SketchUp models, textures</small></span><em>₹1,499</em></a>
+            <a href="/contracts-billing.html"><img src="/assets/thumbs/contracts.webp" alt="" width="400" height="400" loading="lazy"><span><b>Contracts</b><small>11 contract templates, 155 pages</small></span><em>₹899</em></a>
+            <p class="tb-head">Book</p>
+            <a href="/interior-lighting-guide.html"><img src="/assets/thumbs/lighting.webp" alt="" width="400" height="400" loading="lazy"><span><b>Interior Lighting Guide</b><small>116-page book on lighting homes</small></span><em>₹1,499</em></a>
+          </div>
+          <a class="tb-all" href="/products.html">All products <span>Compare all five</span></a>
+        </div>
+      </div>
+      <div class="tb-item tb-tools">
+        <button class="tb-trigger" type="button" aria-expanded="false" aria-controls="tb-tools">Studio tools</button>
+        <div class="tb-panel tb-tools-panel" id="tb-tools">
+          <div class="tb-list">
+            <a href="/budget-planner.html"><span><b>Budget Planner</b><small>Room-by-room budgets and a client report</small></span><em>Coming soon</em></a>
+            <a href="/invoice-generator.html"><span><b>Invoice Generator</b><small>GST invoices for design fees</small></span><em>Coming soon</em></a>
+            <a href="/site-tracker.html"><span><b>Site Tracker</b><small>Site visits, snags and visit reports</small></span><em>Coming soon</em></a>
+          </div>
+          <a class="tb-all" href="/studio-tools.html">All studio tools <span>Join the list</span></a>
+        </div>
+        <a class="tb-phone-row" href="/studio-tools.html">Studio tools<small>Coming soon</small></a>
+      </div>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+    </nav>
+    <a class="tb-new" href="/interior-lighting-guide.html" aria-label="New launch: Interior Lighting Guide">New launch</a>
+    <a class="tb-cart" href="/checkout.html" aria-label="View cart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1.2 11a2 2 0 0 1-2 1.8H9.2a2 2 0 0 1-2-1.8L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></a>
+    <button class="tb-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="tb-nav"><span></span></button>
+  </div>
+</header>
+
+<main>
+  <div class="wrap pp-head">
+    <p class="pp-crumb"><a href="/">Home</a> / <b>All products</b></p>
+    <h1>All products</h1>
+    <p>Everything in the shop, with what each one holds and what it costs. Pay once and download.</p>
+  </div>
+
+  <section class="pp-sec" aria-labelledby="pp-b"><div class="wrap">
+    <h2 id="pp-b">The bundle</h2>
+    <div class="pp-feature">
+      <a href="/architecture-bundle.html" tabindex="-1" aria-hidden="true"><img src="/assets/thumbs/bundle-large.webp" alt="" width="1200" height="960"></a>
+      <div>
+        <h3><a href="/architecture-bundle.html">The Architecture Bundle</a></h3>
+        <p>All three libraries: presentation, drafting and contracts.</p>
+        <ul class="pp-parts">
+          <li>Presentation Library <span>₹1,299 alone</span></li>
+          <li>Drafting Library <span>₹1,499 alone</span></li>
+          <li>Contracts <span>₹899 alone</span></li>
+        </ul>
+        <div class="pp-buy">
+          <div class="pp-price">₹2,399<small><s>₹3,697</s> Save ₹1,298</small></div>
+          <div class="pp-btns"><button class="btn" data-buy="architecture" type="button">Add to cart</button><a class="btn ghost2" href="/architecture-bundle.html">See what is inside</a></div>
+        </div>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="pp-sec" aria-labelledby="pp-l"><div class="wrap">
+    <h2 id="pp-l">Libraries on their own <span>All three are in the bundle</span></h2>
+      <article class="pp-row">
+        <a href="/presentation-library.html" tabindex="-1" aria-hidden="true"><img src="/assets/thumbs/presentation.webp" alt="" width="400" height="400" loading="lazy"></a>
+        <div><h3><a href="/presentation-library.html">Presentation Library</a></h3><p>Mood boards, styles, materials and 32 client questionnaires.</p></div>
+        <div class="pp-side"><b>₹1,299</b><button class="btn small dark" data-buy="presentation" type="button">Add to cart</button></div>
+      </article>
+      <article class="pp-row">
+        <a href="/drafting-library.html" tabindex="-1" aria-hidden="true"><img src="/assets/thumbs/drafting.webp" alt="" width="400" height="400" loading="lazy"></a>
+        <div><h3><a href="/drafting-library.html">Drafting Library</a></h3><p>1,305 CAD blocks, 1,070 SketchUp models and 1,646 textures.</p></div>
+        <div class="pp-side"><b>₹1,499</b><button class="btn small dark" data-buy="drafting" type="button">Add to cart</button></div>
+      </article>
+      <article class="pp-row">
+        <a href="/contracts-billing.html" tabindex="-1" aria-hidden="true"><img src="/assets/thumbs/contracts.webp" alt="" width="400" height="400" loading="lazy"></a>
+        <div><h3><a href="/contracts-billing.html">Contracts</a></h3><p>11 contract templates, 155 typeset pages.</p></div>
+        <div class="pp-side"><b>₹899</b><button class="btn small dark" data-buy="contracts" type="button">Add to cart</button></div>
+      </article>
+  </div></section>
+
+  <section class="pp-sec" aria-labelledby="pp-g"><div class="wrap">
+    <h2 id="pp-g">Book</h2>
+      <article class="pp-row">
+        <a href="/interior-lighting-guide.html" tabindex="-1" aria-hidden="true"><img src="/assets/thumbs/lighting.webp" alt="" width="400" height="400" loading="lazy"></a>
+        <div><h3><a href="/interior-lighting-guide.html">Interior Lighting Guide</a></h3><p>A 116-page A4 guide to lighting homes, for architects and interior designers in India. 27 chapters, 9 details and 8 templates.</p></div>
+        <div class="pp-side"><b>₹1,499<s>₹1,999</s></b><button class="btn small dark" data-buy="lighting" type="button">Add to cart</button></div>
+      </article>
+  </div></section>
+
+  <section class="pp-sec pp-tools" aria-labelledby="pp-t"><div class="wrap">
+    <h2 id="pp-t">Studio tools</h2>
+      <article class="pp-row"><div><h3><a href="/budget-planner.html">Budget Planner</a></h3><p>Plan an interior project's budget room by room, with a checklist that catches what is missing.</p></div><div class="pp-side"><span class="pp-soon">Coming soon</span></div></article>
+      <article class="pp-row"><div><h3><a href="/invoice-generator.html">Invoice Generator</a></h3><p>GST invoices for design fees per square foot, as a percentage or as a lump sum.</p></div><div class="pp-side"><span class="pp-soon">Coming soon</span></div></article>
+      <article class="pp-row"><div><h3><a href="/site-tracker.html">Site Tracker</a></h3><p>Log site visits on your phone, photograph snags and send a visit report.</p></div><div class="pp-side"><span class="pp-soon">Coming soon</span></div></article>
+    <p class="pp-note"><a href="/studio-tools.html#join">Join the list</a> to hear when they open.</p>
+  </div></section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="wordmark" href="/"><svg class="mark" viewBox="0 0 120 120" aria-hidden="true"><path d="M31 98 V22 H69 A20 20 0 0 1 89 42 V98 H73.5 V54 A13.5 13.5 0 0 0 46.5 54 V98 Z" fill="currentColor"/></svg>Digital Asset Lab</a>
+        <p style="margin-top:1rem; max-width:30ch;">Ready-to-use design assets for architects and interior designers in India and beyond.</p>
+      </div>
+      <div>
+        <h4>Products</h4>
+        <ul>
+          <li><a href="/architecture-bundle.html">The Architecture Bundle</a></li>
+          <li><a href="/presentation-library.html">Presentation Library</a></li>
+          <li><a href="/drafting-library.html">Drafting Library</a></li>
+          <li><a href="/contracts-billing.html">Contracts</a></li>
+          <li><a href="/interior-lighting-guide.html">Interior Lighting Guide</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Support</h4>
+        <ul><li><a href="/contact.html">Contact</a></li><li><a href="/shipping.html">Delivery</a></li><li><a href="/#faq">FAQ</a></li></ul>
+      </div>
+      <div>
+        <h4>Legal</h4>
+        <ul><li><a href="/privacy.html">Privacy policy</a></li><li><a href="/terms.html">Terms of service</a></li><li><a href="/refund-policy.html">Refund policy</a></li><li><a href="/licence.html">Licence terms</a></li></ul>
+      </div>
+    </div>
+    <div class="foot-note">
+      <span>© 2026 Digital Asset Lab. All rights reserved.</span>
+      <a href="https://www.instagram.com/digitalasset.lab/" rel="noopener">Instagram · @digitalasset.lab</a>
+      <span>Made in India</span>
+    </div>
+  </div>
+</footer>
+
+<script src="/analytics.js"></script>
+<script src="/nav.js" defer></script>
+<script src="/checkout.js" defer></script>
+</body>
+</html>

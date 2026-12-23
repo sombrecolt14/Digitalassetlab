@@ -14,67 +14,32 @@
       price: 2399,
       worth: 3697,
       blurb: "All three libraries: presentation, drafting, contracts",
-      href: "/architecture-bundle.html",
-      points: [
-        "<b>1,305 CAD blocks and 1,070 SketchUp models</b>Stop redrawing furniture, fixtures and details on every job.",
-        "<b>79 moodboards &amp; palettes, 160+ spec pages</b>Show the client boards they can approve in the first meeting, materials already costed.",
-        "<b>32 client questionnaires</b>The brief comes back in writing, in the client's own words, budget included.",
-        "<b>11 contracts, 155 pages</b>Fee, stages and revision limit agreed before you draw a line.",
-        "<b>One payment, yours for good</b>Every future update free, with a full commercial licence for client work.",
-      ],
-      edits: "CAD (.dwg), SketchUp (.skp), questionnaires (Word) and contracts (Canva) are all editable. The moodboards and style decks are print-ready PDFs you present as they are.",
+      img: "/assets/thumbs/bundle.webp",
     },
     presentation: {
       label: "The Presentation Library",
       price: 1299,
       blurb: "Mood boards, styles, materials and 32 client questionnaires",
-      href: "/presentation-library.html",
-      points: [
-        "<b>79 moodboards &amp; palettes</b>When the client says \"show me something else\", the next board is ready in the same meeting.",
-        "<b>160+ style &amp; material pages, with indicative rates</b>The budget conversation happens once, at the start, not three weeks in.",
-        "<b>32 client questionnaires</b>PDF, editable Word, and a script that builds a Google Form in your own Drive.",
-        "<b>Print-ready PDFs</b>Open, print and hand to the client. Nothing to set up first.",
-      ],
-      edits: "The 32 questionnaires are editable (Word, plus the Google Form script). The moodboards and style decks are print-ready PDFs you present as they are.",
+      img: "/assets/thumbs/presentation.webp",
     },
     drafting: {
       label: "The Drafting Library",
       price: 1499,
       blurb: "CAD block templates, SketchUp models, 1,646 textures",
-      href: "/drafting-library.html",
-      points: [
-        "<b>1,305 CAD blocks</b>One template per category: open a single DWG and the whole category is laid out on labelled sheets.",
-        "<b>1,070 SketchUp models, cleaned and purged</b>They drop into a scene without dragging junk geometry along.",
-        "<b>1,646 seamless textures</b>Sorted by material family, for boards and renders alike.",
-        "<b>Standard details, drawn once</b>Stop redrawing them on every project.",
-      ],
-      edits: "Everything here is yours to edit: AutoCAD (.dwg) and SketchUp (.skp) files, and textures as plain image files.",
+      img: "/assets/thumbs/drafting.webp",
     },
     contracts: {
       label: "Contracts",
       price: 899,
       blurb: "11 contract templates, 155 typeset pages",
-      href: "/contracts-billing.html",
-      points: [
-        "<b>11 contracts, 155 typeset pages</b>Clients, staff, vendors, freelancers, consultants, partners and one-off collaborations.",
-        "<b>Scope, stages and revision limits in writing</b>So \"just one more change\" has a price.",
-        "<b>Fee tables tied to deliverables</b>Payments fall due when you hand something over, not on a date that slips.",
-        "<b>Written for Indian practice</b>Jurisdiction and arbitration named. Review once with your advocate, reuse on every job.",
-      ],
-      edits: "All 11 contracts are editable Canva templates, with print-ready PDFs alongside.",
+      img: "/assets/thumbs/contracts.webp",
     },
     lighting: {
       label: "Interior Lighting Guide",
       price: 1499,
       worth: 1999,
       blurb: "116-page A4 guide to lighting homes, as a PDF",
-      href: "/interior-lighting-guide.html",
-      points: [
-        "<b>116 pages, 27 chapters</b>One example home followed from the first brief to the handover.",
-        "<b>9 details drawn to build</b>Sections with every size in millimetres, printed true to scale.",
-        "<b>8 templates</b>Forms to copy for each project, from the client brief to the handover.",
-      ],
-      edits: "The lighting guide is a PDF to read and print. Its eight templates are pages to copy and fill in.",
+      img: "/assets/thumbs/lighting.webp",
     },
   };
   // The libraries inside the bundle. The guide is not one of them: it sits in a
@@ -82,6 +47,12 @@
   var PARTS = ["presentation", "drafting", "contracts"];
   var GUIDE = "lighting";
   var fmt = function (n) { return "₹" + n.toLocaleString("en-IN"); };
+  // Next to the bundle the guide is the ₹1,299 add-on. Display only: the server
+  // prices the order itself (GUIDE_WITH_BUNDLE in server.cjs).
+  var GUIDE_WITH_BUNDLE = 1299;
+  function priceOf(key, cart) {
+    return key === GUIDE && cart.indexOf(BUNDLE) !== -1 ? GUIDE_WITH_BUNDLE : PRODUCTS[key].price;
+  }
 
   // ── cart store ──
   function getCart() {
@@ -105,7 +76,7 @@
 
   // ── header cart icon: point at checkout, show count badge ──
   function renderBadge() {
-    var el = document.querySelector(".cart");
+    var el = document.querySelector(".tb-cart");
     if (!el) return;
     el.setAttribute("href", "/checkout.html");
     el.setAttribute("aria-label", "View cart");
@@ -154,29 +125,25 @@
     var panelEl = document.getElementById("cart-panel");
     var itemsEl = document.getElementById("cart-items");
     var addEl = document.getElementById("cart-add");
+    var linesEl = document.getElementById("cart-lines");
     var totalEl = document.getElementById("cart-total");
+    var offerEl = document.getElementById("cart-offer");
+    var offerBox = document.getElementById("offer-guide");
     var form = document.getElementById("contact-form");
     var err = form.querySelector(".pay-err");
     var payBtn = form.querySelector(".pay-btn");
     var coupon = { code: "", percent: 0 };
 
-    // ── why this is worth it, per thing in the cart ──
-    function renderPoints(cart) {
-      var el = document.getElementById("rail-points");
-      if (!el) return;
-      var seen = {};
-      var html = "";
-      cart.forEach(function (key) {
-        (PRODUCTS[key].points || []).forEach(function (p) {
-          if (seen[p]) return;
-          seen[p] = 1;
-          html += "<li><span>" + p + "</span></li>";
-        });
-      });
-      el.innerHTML = html;
-      var ed = document.getElementById("rail-edits");
-      if (ed) ed.innerHTML = "<b>What you can edit</b>" + cart.map(function (k) { return PRODUCTS[k].edits || ""; }).join(" ");
-    }
+    // ── the add-on box: tick to add the guide at the bundle price ──
+    offerBox.addEventListener("change", function () {
+      if (offerBox.checked) {
+        addToCart(GUIDE);
+        if (window.dalTrack) dalTrack("add_to_cart", { product: PRODUCTS[GUIDE].label + " (bundle add-on)" });
+      } else {
+        setCart(getCart().filter(function (k) { return k !== GUIDE; }));
+      }
+      draw();
+    });
 
     // ── discount code ──
     var cForm = document.getElementById("coupon-form");
@@ -259,68 +226,59 @@
       panelEl.hidden = cart.length === 0;
       if (!cart.length) return;
 
-      var total = 0, worth = 0, allHaveWorth = true;
+      var hasBundle = cart.indexOf(BUNDLE) !== -1;
+      var hasGuide = cart.indexOf(GUIDE) !== -1;
+      var total = 0, lines = "";
       itemsEl.innerHTML = "";
       cart.forEach(function (key) {
-        var p = PRODUCTS[key];
-        total += p.price;
-        if (p.worth) worth += p.worth; else allHaveWorth = false;
+        var p = PRODUCTS[key], price = priceOf(key, cart);
+        total += price;
+        lines += "<dt>" + p.label + "</dt><dd>" + fmt(price) + "</dd>";
+        if (key === GUIDE && hasBundle) return; // shown as the ticked add-on box instead
         var row = document.createElement("div");
-        row.className = "cart-row";
+        row.className = "ck-item";
         row.innerHTML =
-          '<div class="cart-row-info"><b>' + p.label + "</b><span>" + p.blurb + '</span><br><span class="dl-chip">⚡ Instant download</span></div>' +
-          '<div class="cart-row-side"><b>' + fmt(p.price) + '</b><button type="button" class="row-remove">Remove</button></div>';
-        row.querySelector(".row-remove").addEventListener("click", function () {
+          '<img src="' + p.img + '" alt="" width="400" height="400">' +
+          "<div><b>" + p.label + "</b><span>" + p.blurb + '</span><button type="button" class="ck-remove">Remove</button></div>' +
+          '<div class="ck-amt">' + fmt(price) + (p.worth ? "<s>" + fmt(p.worth) + "</s>" : "") + "</div>";
+        row.querySelector(".ck-remove").addEventListener("click", function () {
           setCart(getCart().filter(function (k) { return k !== key; }));
           draw();
         });
         itemsEl.appendChild(row);
       });
+
+      offerEl.hidden = !hasBundle;
+      offerBox.checked = hasGuide;
+      offerEl.classList.toggle("on", hasGuide);
+
       // A held code keeps working as the cart changes; the server recomputes
       // the real discount at create-order either way.
       var disc = coupon.percent ? Math.round((total * coupon.percent) / 100) : 0;
       var payable = total - disc;
-      var discEl = document.getElementById("cart-disc");
-      if (discEl) {
-        discEl.hidden = !disc;
-        if (disc) {
-          document.getElementById("disc-code").textContent = coupon.code;
-          document.getElementById("disc-amt").textContent = "− " + fmt(disc);
-        }
-      }
+      if (disc) lines += '<dt class="disc">Code ' + coupon.code + '</dt><dd class="disc">− ' + fmt(disc) + "</dd>";
+      linesEl.innerHTML = lines;
       if (cWin) { if (disc) paintWin(total, disc, payable); else cWin.innerHTML = ""; }
       totalEl.textContent = fmt(payable);
       payBtn.textContent = "Pay " + fmt(payable) + " with Razorpay";
-      renderPoints(cart);
 
-      // value anchor — only shown when every item has an honest worth figure
-      var saveEl = document.getElementById("cart-save");
-      if (saveEl) {
-        var show = allHaveWorth && worth > total;
-        saveEl.hidden = !show;
-        if (show) {
-          document.getElementById("cart-worth").textContent = fmt(worth);
-          document.getElementById("cart-pct").textContent = "You save " + Math.round(((worth - total) / worth) * 100) + "%";
-        }
-      }
-
-      // cross-sell: the parts not in the cart yet (never the bundle — that's
-      // the one-click upgrade below, so the two can't stack), plus the guide.
-      // A guide-only cart gets the bundle offer below, not three libraries.
+      // cross-sell: the parts not in the cart yet (never the bundle: that's the
+      // one-click upgrade below, so the two can't stack), plus the guide unless
+      // the add-on box already offers it. A guide-only cart gets the bundle offer.
       addEl.innerHTML = "";
-      var hasBundle = cart.indexOf(BUNDLE) !== -1;
       var partsIn = PARTS.filter(function (k) { return cart.indexOf(k) !== -1; });
       var offers = hasBundle || !partsIn.length ? [] : PARTS.slice();
-      offers.push(GUIDE);
+      if (!hasBundle) offers.push(GUIDE);
       offers.forEach(function (key) {
         if (cart.indexOf(key) !== -1) return;
         var p = PRODUCTS[key];
         var row = document.createElement("div");
-        row.className = "cart-row add";
+        row.className = "ck-item add";
         row.innerHTML =
-          '<div class="cart-row-info"><b>Add ' + p.label + "</b><span>" + p.blurb + "</span></div>" +
-          '<div class="cart-row-side"><b>' + fmt(p.price) + '</b><button type="button" class="row-add">Add</button></div>';
-        row.querySelector(".row-add").addEventListener("click", function () {
+          '<img src="' + p.img + '" alt="" width="400" height="400">' +
+          "<div><b>Add " + p.label + "</b><span>" + p.blurb + "</span></div>" +
+          '<div class="ck-amt">' + fmt(p.price) + '<button type="button" class="ck-add">Add</button></div>';
+        row.querySelector(".ck-add").addEventListener("click", function () {
           addToCart(key);
           draw();
         });
@@ -335,17 +293,20 @@
         upEl.hidden = !showUp;
         if (showUp) {
           var bundle = PRODUCTS[BUNDLE];
-          // Only the libraries count towards the upgrade: the guide stays in the cart.
-          var delta = bundle.price - partsIn.reduce(function (s, k) { return s + PRODUCTS[k].price; }, 0);
+          // The guide stays in the cart, but taking the bundle makes it the ₹1,299
+          // add-on, so "X more" counts that drop too.
+          var delta = bundle.price - partsIn.reduce(function (s, k) { return s + PRODUCTS[k].price; }, 0) -
+            (hasGuide ? PRODUCTS[GUIDE].price - GUIDE_WITH_BUNDLE : 0);
           upEl.innerHTML =
             '<div class="up-info"><b>' + (partsIn.length ? "Or take " : "Add ") + bundle.label + " · " + fmt(bundle.price) + "</b><span>" +
             (!partsIn.length
-              ? "All three libraries: presentation, drafting and contracts."
+              ? "All three libraries: presentation, drafting and contracts." +
+                (hasGuide ? " Your lighting guide drops to " + fmt(GUIDE_WITH_BUNDLE) + " with it." : "")
               : delta > 0
               ? "Add the remaining " + (missing.length === 1 ? "library" : missing.length + " libraries") +
                 " for just " + fmt(delta) + " more."
               : "Everything above, and you save " + fmt(-delta) + ".") +
-            " Lifetime updates on all of it.</span></div>" +
+            " Lifetime updates on the libraries.</span></div>" +
             '<button type="button" class="up-btn">' + (partsIn.length ? "Upgrade" : "Add") + "</button>";
           upEl.querySelector(".up-btn").addEventListener("click", function () {
             addToCart(BUNDLE);
