@@ -59,10 +59,10 @@
   }
 
   var products = drop(link,
-    '<a href="/architecture-bundle.html"><b>The Architecture Bundle</b><span class="p">₹1,899</span></a>' +
-    '<a href="/presentation-library.html"><b>Presentation Library</b><span class="p">₹1,199</span></a>' +
-    '<a href="/drafting-library.html"><b>Drafting Library</b><span class="p">₹1,199</span></a>' +
-    '<a href="/contracts-billing.html"><b>Contracts</b><span class="p">₹799</span></a>' +
+    '<a href="/architecture-bundle.html"><b>The Architecture Bundle</b><span class="p">₹2,399</span></a>' +
+    '<a href="/presentation-library.html"><b>Presentation Library</b><span class="p">₹1,299</span></a>' +
+    '<a href="/drafting-library.html"><b>Drafting Library</b><span class="p">₹1,499</span></a>' +
+    '<a href="/contracts-billing.html"><b>Contracts</b><span class="p">₹899</span></a>' +
     '<a href="/interior-lighting-guide.html"><b>Interior Lighting Guide</b><span class="p">₹1,499</span></a>' +
     '<a class="all" href="' + link.getAttribute("href") + '">All products →</a>');
 
@@ -93,8 +93,8 @@
       if (!s || !s.ok) return;
       var pct = s.open ? 15 : 5;
       var html = s.open
-        ? 'Launch price <b>₹1,899</b> · code <b>' + s.code + '</b> takes <b>' + pct + "% off</b>"
-        : 'Code <b>' + s.code + '</b> takes <b>' + pct + "% off</b>";
+        ? 'Launch code <b>' + s.code + '</b> takes <b>' + pct + "% off</b>"
+        : 'Launch price has ended · code <b>' + s.code + '</b> takes <b>' + pct + "% off</b>";
       bars.forEach(function (b) {
         (b.querySelector("[data-launch-text]") || b).innerHTML = html;
         b.setAttribute("data-live", "1");

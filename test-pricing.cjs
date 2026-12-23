@@ -14,48 +14,49 @@ const after = (code, open, ...keys) => {
 };
 
 // Catalogue
-assert.equal(rupees(priceOf("architecture")), 1899);
-assert.equal(rupees(priceOf("presentation", "drafting", "contracts")), 3197);
+assert.equal(rupees(priceOf("architecture")), 2399);
+assert.equal(rupees(priceOf("presentation", "drafting", "contracts")), 3697);
 
 // The advertised drops
-assert.equal(after("NEW15", true, "architecture"), 1614, "NEW15 on the bundle");
-assert.equal(after("NEW5", true, "architecture"), 1804, "NEW5 on the bundle");
+assert.equal(after("NEW15", true, "architecture"), 2039, "NEW15 on the bundle");
+assert.equal(after("LAB5", true, "architecture"), 2279, "LAB5 on the bundle");
 
 // Codes are case- and whitespace-insensitive, because buyers paste them
-assert.equal(after(" new15 ", true, "architecture"), 1614);
+assert.equal(after(" new15 ", true, "architecture"), 2039);
 
-// Discounts land on whole rupees — nobody is billed 1,614.15
-assert.equal(discountFor(189900, 15) % 100, 0);
+// Discounts land on whole rupees — nobody is billed 2,039.15
+assert.equal(discountFor(239900, 15) % 100, 0);
 assert.equal(discountFor(199800, 15), 30000);
 
-// Launch-only expiry: NEW15 dies with the last spot, NEW5 carries on
+// Launch-only expiry: NEW15 dies with the last spot, LAB5 carries on
 assert.equal(couponRule("NEW15", false).valid, false);
 assert.equal(couponRule("NEW15", false).reason, "expired");
-assert.equal(after("NEW15", false, "architecture"), 1899, "expired code charges full price");
-assert.equal(after("NEW5", false, "architecture"), 1804, "NEW5 outlives the launch");
+assert.equal(after("NEW15", false, "architecture"), 2399, "expired code charges full price");
+assert.equal(after("LAB5", false, "architecture"), 2279, "LAB5 outlives the launch");
 
 // Anything else is worth nothing
 assert.equal(couponRule("FREE", true).valid, false);
+assert.equal(couponRule("NEW5", false).valid, false, "NEW5 is retired");
 assert.equal(couponRule("", true).valid, false);
-assert.equal(after("FREE", true, "architecture"), 1899);
+assert.equal(after("FREE", true, "architecture"), 2399);
 
 // Codes apply to part-carts too
-assert.equal(after("NEW15", true, "presentation", "contracts"), 1698);
+assert.equal(after("NEW15", true, "presentation", "contracts"), 1868);
 
 // An empty cart resolves to nothing, never to a default product. Billing a
-// buyer ₹1,899 for a bundle they never chose is the expensive failure here.
+// buyer ₹2,399 for a bundle they never chose is the expensive failure here.
 assert.equal(resolveProducts({}), null, "empty body must not resolve");
 assert.equal(resolveProducts({ products: [] }), null, "empty cart must not resolve");
 assert.equal(resolveProducts({ products: ["nope"] }), null, "unknown key must not resolve");
 assert.deepEqual(resolveProducts({ products: ["contracts"] }).keys, ["contracts"]);
 assert.deepEqual(resolveProducts({ product: "architecture" }).keys, ["architecture"], "legacy single key still works");
 
-// The lighting guide: ₹1,499, NEW5 applies, and it sits beside the bundle
+// The lighting guide: ₹1,499, LAB5 applies, and it sits beside the bundle
 // rather than inside it, so the two add up.
 assert.equal(rupees(priceOf("lighting")), 1499);
-assert.equal(after("NEW5", false, "lighting"), 1424, "NEW5 on the guide, rounded to whole rupees");
-assert.equal(rupees(priceOf("architecture", "lighting")), 3398, "guide and bundle together");
-assert.equal(after("NEW5", false, "architecture", "lighting"), 3228);
+assert.equal(after("LAB5", false, "lighting"), 1424, "LAB5 on the guide, rounded to whole rupees");
+assert.equal(rupees(priceOf("architecture", "lighting")), 3898, "guide and bundle together");
+assert.equal(after("LAB5", false, "architecture", "lighting"), 3703);
 assert.deepEqual(resolveProducts({ products: ["lighting", "architecture"] }).keys, ["lighting", "architecture"]);
 
-console.log("pricing ok — bundle 1899, NEW15 1614, NEW5 1804, guide 1499 (NEW5 1424), expiry holds, empty cart resolves to nothing");
+console.log("pricing ok: bundle 2399, NEW15 2039, LAB5 2279, guide 1499 (LAB5 1424), expiry holds, empty cart resolves to nothing");

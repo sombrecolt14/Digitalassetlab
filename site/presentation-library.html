@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>The Presentation Library — Moodboards, Styles & Material System | Digital Asset Lab</title>
+<title>The Presentation Library: Moodboards, Styles and Material System | Digital Asset Lab</title>
 <meta name="description" content="Fifteen decks: moodboards and colour palettes, style specifications for 10+ space types, and a complete material system with indicative Indian rates. Plus 32 client questionnaires in PDF, Word and Google Form. Print-ready PDFs.">
 <link rel="canonical" href="https://digitalassetlab.in/presentation-library.html">
 <meta property="og:type" content="product">
 <meta property="og:site_name" content="Digital Asset Lab">
-<meta property="og:title" content="The Presentation Library · ₹1,199">
+<meta property="og:title" content="The Presentation Library · ₹1,299">
 <meta property="og:description" content="Fifteen decks: moodboards and colour palettes, style specifications for 10+ space types, and a complete material system with indicative Indian rates. Plus 32 client questionnaires in PDF, Word and Google Form. Print-ready PDFs.">
 <meta property="og:url" content="https://digitalassetlab.in/presentation-library.html">
 <meta property="og:image" content="https://digitalassetlab.in/og-2026-09b.jpg">
@@ -19,11 +19,60 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/dal.css">
+<style>
+  /* Page-only rules. Everything else comes from dal.css.
+     Hero: the material samples photo, in a hero painted from the photo's own left edge
+     (three sampled stops), so the picture fades into the page. Same pattern as the
+     Interior Lighting Guide page. */
+  .ph-hero{
+    position:relative; overflow:hidden; color:var(--on-clay);
+    background:linear-gradient(180deg, #5b3e3f, #483030 55%, #534038);
+    min-height:min(44rem, calc(100svh - 6.5rem)); display:grid; align-items:center;
+  }
+  .ph-hero-ph{
+    position:absolute; top:0; right:0; bottom:0; width:min(58%, 800px);
+    -webkit-mask-image:linear-gradient(90deg, transparent, #000 40%); mask-image:linear-gradient(90deg, transparent, #000 40%);
+  }
+  .ph-hero-ph img{ width:100%; height:100%; object-fit:cover; }
+  @media (prefers-reduced-motion: no-preference){
+    .ph-hero-ph img{ animation:ph-in 1.6s cubic-bezier(.16, 1, .3, 1) both; }
+    @keyframes ph-in{ from{ opacity:0; } to{ opacity:1; } }
+  }
+  .ph-hero .wrap{ position:relative; padding-block:clamp(3rem, 8vh, 5rem); }
+  .ph-hero-text{ max-width:33rem; }
+  .ph-hero .crumb2{ margin:0; color:var(--on-clay-muted); }
+  .ph-hero .crumb2 a{ color:inherit; }
+  .ph-hero .crumb2 b{ color:var(--on-clay); }
+  .ph-hero h1{ margin-top:1.6rem; font-size:clamp(2.1rem, 4.4vw, 3.8rem); font-weight:760; letter-spacing:-0.03em; line-height:1.03; }
+  .ph-lede{ margin-top:1.4rem; font-size:1.05rem; line-height:1.6; color:var(--on-clay-muted); max-width:42ch; }
+  .ph-buy{ display:flex; align-items:center; gap:1.2rem 2.2rem; flex-wrap:wrap; margin-top:2.1rem; padding-top:1.5rem; border-top:1px solid oklch(100% 0 0 / .14); }
+  .ph-price .now{ display:block; font-size:2.5rem; font-weight:760; letter-spacing:-0.02em; line-height:1; font-variant-numeric:tabular-nums; }
+  .ph-price .was, .ph-price .fmt{ display:block; margin-top:.4rem; font-size:.8rem; color:var(--on-clay-muted); }
+  .ph-price .was a{ color:var(--on-clay); }
+  .ph-price .fmt{ margin-top:.1rem; }
+  .ph-btns{ display:flex; gap:.7rem; flex-wrap:wrap; }
+  .ph-hero .btn.light{ background:var(--on-clay); color:var(--clay-deep); }
+  .ph-hero a:focus-visible, .ph-hero button:focus-visible{ outline:2px solid var(--on-clay); outline-offset:4px; }
+  /* Below 940px the photo sits on top and the text carries on under it. */
+  @media (max-width: 940px){
+    .ph-hero{ display:block; min-height:0; }
+    .ph-hero-ph{
+      position:relative; width:100%; height:min(78vw, 28rem);
+      -webkit-mask-image:linear-gradient(180deg, #000 55%, transparent); mask-image:linear-gradient(180deg, #000 55%, transparent);
+    }
+    .ph-hero .wrap{ margin-top:-3.5rem; padding-block:0 2.8rem; }
+  }
+  /* phones: a shorter photo so the price and button make the first screen */
+  @media (max-width: 640px){
+    .ph-hero-ph{ height:56vw; }
+    .ph-buy{ margin-top:1.4rem; padding-top:1.1rem; }
+  }
+</style>
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 </head>
 <body>
 
-<div class="announce" data-launch>Code <b>NEW5</b> takes <b>5% off</b></div>
+<div class="announce" data-launch>Launch price has ended · code <b>LAB5</b> takes <b>5% off</b></div>
 
 <header class="site">
   <div class="wrap nav">
@@ -34,7 +83,7 @@
       <a href="/drafting-library.html">Drafting</a>
       <a href="/contracts-billing.html">Contracts</a>
     </nav>
-    <button class="btn small" data-buy="architecture" type="button">Get the bundle · ₹1,899</button>
+    <button class="btn small" data-buy="architecture" type="button">Get the bundle · ₹2,399</button>
     <a class="cart" href="/checkout.html" aria-label="View cart">
       <svg viewBox="0 0 24 24"><path d="M6 8h12l-1.2 11a2 2 0 0 1-2 1.8H9.2a2 2 0 0 1-2-1.8L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
     </a>
@@ -42,27 +91,19 @@
   </div>
 </header>
 
-<div class="sub-hero">
-  <div class="wrap sub-hero-grid">
-    <div>
+<div class="ph-hero">
+  <div class="ph-hero-ph"><img src="/.netlify/images?url=/assets/tile-presentation.jpg&amp;w=900" srcset="/.netlify/images?url=/assets/tile-presentation.jpg&amp;w=640 640w, /.netlify/images?url=/assets/tile-presentation.jpg&amp;w=900 900w" sizes="(max-width: 940px) 100vw, 60vw" width="900" height="900" fetchpriority="high" alt="Material samples from the library: leather, a plaster panel, an encaustic tile and a sage panel on stone"></div>
+  <div class="wrap">
+    <div class="ph-hero-text">
       <p class="crumb2"><a href="/architecture-bundle.html">The Architecture Bundle</a> / <b>Presentation Library</b></p>
       <h1>Walk into every meeting with the answer.</h1>
-      <p class="lede2">Moodboards, styles and a complete material system: every board, palette, material and rate a client conversation can reach for, across residential, commercial and hospitality work. Plus 32 client questionnaires to get the brief in writing before any of it starts.</p>
-      <div class="price-line">
-        <span class="p">₹1,199</span>
-        <span class="in-bundle">or inside <b>the full bundle · ₹1,899</b></span>
-      </div>
-      <div class="sub-cta">
-        <button class="btn dark" data-buy="presentation" type="button">Get the Presentation Library · ₹1,199</button>
-        <button class="btn" data-buy="architecture" type="button">Get everything · ₹1,899</button>
-      </div>
-    </div>
-    <div class="book" aria-hidden="true">
-      <div class="cover">
-        <svg class="cmark" viewBox="0 0 96 96"><path fill-rule="evenodd" d="M28 12 H46 A36 36 0 0 1 46 84 H28 Q18 84 18 74 V22 Q18 12 28 12 Z M36 30 H46 A18 18 0 0 1 46 66 H36 Z" fill="oklch(96% 0.005 100)"/><rect x="41" y="40" width="16" height="16" rx="4.5" fill="#a6ed62"/></svg>
-        <h3>The Presentation Library</h3>
-        <div class="cline"></div>
-        <p class="csub">Moodboards · Styles · Materials</p>
+      <p class="ph-lede">Moodboards, styles and a complete material system: every board, palette, material and rate a client conversation can reach for, across residential, commercial and hospitality work. Plus 32 client questionnaires to get the brief in writing before any of it starts.</p>
+      <div class="ph-buy">
+        <div class="ph-price"><span class="now">₹1,299</span><span class="was">or inside <a href="/architecture-bundle.html">the full bundle · ₹2,399</a></span><span class="fmt">15 decks and 32 client questionnaires</span></div>
+        <div class="ph-btns">
+          <button class="btn light" data-buy="presentation" type="button">Get the Presentation Library · ₹1,299</button>
+          <button class="btn ghost" data-buy="architecture" type="button">Get everything · ₹2,399</button>
+        </div>
       </div>
     </div>
   </div>
@@ -142,130 +183,87 @@
 <section>
   <div class="wrap">
     <div class="sec-head reveal">
-      <h2>Mood boards and colour palettes, ready to present.</h2>
-      <p><span class="n">24</span> mood boards and <span class="n">20</span> colour palettes in the commercial deck alone, with residential and hotel decks besides. Each board names the finishes it is built from and the spaces it suits; each palette prints its hex values on the swatch, so the painter and the client read the same number.</p>
+      <h2>Mood boards and colour palettes.</h2>
+      <p>The commercial deck alone has 24 mood boards and 20 colour palettes, and there are residential and hotel decks besides. Each board lists the finishes it is built from and the spaces it suits. Each palette has five colours, with the hex value printed on every swatch so the painter and the client read the same number.</p>
     </div>
     <div class="q-row" data-stagger>
       <div>
         <div class="q-page"><img loading="lazy" decoding="async" src="/.netlify/images?url=/assets/cv-mbc-01.jpg&amp;w=800" srcset="/.netlify/images?url=/assets/cv-mbc-01.jpg&amp;w=300 300w, /.netlify/images?url=/assets/cv-mbc-01.jpg&amp;w=500 500w, /.netlify/images?url=/assets/cv-mbc-01.jpg&amp;w=800 800w" sizes="(max-width: 640px) 50vw, 350px" alt="Mood boards: Sage and Walnut, Teal and Marble"></div>
-        <p class="trio-cap"><b>Sage &amp; Walnut · Teal &amp; Marble</b> · meeting rooms, reception desks</p>
+        <p class="trio-cap"><b>Sage and Walnut, Teal and Marble.</b> For meeting rooms and reception desks.</p>
       </div>
       <div>
         <div class="q-page"><img loading="lazy" decoding="async" src="/.netlify/images?url=/assets/cv-mbc-02.jpg&amp;w=800" srcset="/.netlify/images?url=/assets/cv-mbc-02.jpg&amp;w=300 300w, /.netlify/images?url=/assets/cv-mbc-02.jpg&amp;w=500 500w, /.netlify/images?url=/assets/cv-mbc-02.jpg&amp;w=800 800w" sizes="(max-width: 640px) 50vw, 350px" alt="Mood boards: Powder Blue, Forest and Brass"></div>
-        <p class="trio-cap"><b>Powder Blue · Forest &amp; Brass</b> · client lounges, bars, boardrooms</p>
+        <p class="trio-cap"><b>Powder Blue, Forest and Brass.</b> For client lounges, bars and boardrooms.</p>
       </div>
       <div>
         <div class="q-page"><img loading="lazy" decoding="async" src="/.netlify/images?url=/assets/cv-mbc-04.jpg&amp;w=800" srcset="/.netlify/images?url=/assets/cv-mbc-04.jpg&amp;w=300 300w, /.netlify/images?url=/assets/cv-mbc-04.jpg&amp;w=500 500w, /.netlify/images?url=/assets/cv-mbc-04.jpg&amp;w=800 800w" sizes="(max-width: 640px) 50vw, 350px" alt="Mood boards: Travertine and Blush, Stone and Fluted Timber"></div>
-        <p class="trio-cap"><b>Travertine &amp; Blush · Stone &amp; Fluted Timber</b> · lobbies, circulation</p>
+        <p class="trio-cap"><b>Travertine and Blush, Stone and Fluted Timber.</b> For lobbies and circulation.</p>
       </div>
     </div>
-    <ul class="check" data-stagger style="margin-top:1.8rem; grid-template-columns:1fr 1fr; display:grid; gap:.7rem 2.5rem;">
-      <li><span class="tick"></span><span><b>24 mood boards</b>, each with its finishes listed and the spaces it is recommended for</span></li>
-      <li><span class="tick"></span><span><b>20 colour palettes</b>, five colours apiece, with the hex printed on every swatch</span></li>
-      <li><span class="tick"></span><span>Schemes that span quiet — sage, ash, taupe — through to bars and restaurants in ochre, burgundy and indigo</span></li>
-      <li><span class="tick"></span><span>Print-ready PDF, so the board goes to the client exactly as designed</span></li>
-    </ul>
     <div class="q-row" data-stagger style="margin-top:2rem">
       <div>
         <div class="q-page"><img loading="lazy" decoding="async" src="/.netlify/images?url=/assets/cv-pal-01.jpg&amp;w=800" srcset="/.netlify/images?url=/assets/cv-pal-01.jpg&amp;w=300 300w, /.netlify/images?url=/assets/cv-pal-01.jpg&amp;w=500 500w, /.netlify/images?url=/assets/cv-pal-01.jpg&amp;w=800 800w" sizes="(max-width: 640px) 50vw, 350px" alt="Colour palettes: Terracotta and Slate, Steel Blue, Taupe and Plum"></div>
-        <p class="trio-cap"><b>Terracotta &amp; Slate · Steel Blue · Taupe &amp; Plum</b></p>
+        <p class="trio-cap"><b>Terracotta and Slate, Steel Blue, Taupe and Plum</b></p>
       </div>
       <div>
         <div class="q-page"><img loading="lazy" decoding="async" src="/.netlify/images?url=/assets/cv-pal-02.jpg&amp;w=800" srcset="/.netlify/images?url=/assets/cv-pal-02.jpg&amp;w=300 300w, /.netlify/images?url=/assets/cv-pal-02.jpg&amp;w=500 500w, /.netlify/images?url=/assets/cv-pal-02.jpg&amp;w=800 800w" sizes="(max-width: 640px) 50vw, 350px" alt="Colour palettes: Lilac and Cornflower, Denim and Orange, Burgundy and Black"></div>
-        <p class="trio-cap"><b>Lilac &amp; Cornflower · Denim &amp; Orange · Burgundy &amp; Black</b></p>
+        <p class="trio-cap"><b>Lilac and Cornflower, Denim and Orange, Burgundy and Black</b></p>
       </div>
       <div>
         <div class="q-page"><img loading="lazy" decoding="async" src="/.netlify/images?url=/assets/cv-pal-03.jpg&amp;w=800" srcset="/.netlify/images?url=/assets/cv-pal-03.jpg&amp;w=300 300w, /.netlify/images?url=/assets/cv-pal-03.jpg&amp;w=500 500w, /.netlify/images?url=/assets/cv-pal-03.jpg&amp;w=800 800w" sizes="(max-width: 640px) 50vw, 350px" alt="Colour palettes: Rose and Sage, Teal and Charcoal, Forest and Burnt Orange"></div>
-        <p class="trio-cap"><b>Rose &amp; Sage · Teal &amp; Charcoal · Forest &amp; Burnt Orange</b></p>
+        <p class="trio-cap"><b>Rose and Sage, Teal and Charcoal, Forest and Burnt Orange</b></p>
       </div>
     </div>
-    <div class="tex-caption reveal">
-      <b>Named, costed and pinned to a space.</b>
-      <span>Shown: 6 pages of the 22-page commercial deck. Residential and hotel decks follow the same structure.</span>
-    </div>
+    <p class="toc-note reveal">Shown: 6 pages of the 22-page commercial deck. The schemes run from quiet sage, ash and taupe to ochre, burgundy and indigo for bars and restaurants. The residential and hotel decks follow the same layout.</p>
   </div>
 </section>
 
 <section>
   <div class="wrap">
     <div class="sec-head reveal">
-      <h2>The look. The material. The money.</h2>
-      <p>Every deck runs on three kinds of pages: styles set the direction, material pages name what builds it with costed tiers, and rate pages say exactly what the numbers cover.</p>
-    </div>
-    <div class="q-row five" data-stagger>
-      <div>
-        <div class="q-page"><img loading="lazy" decoding="async" src="/.netlify/images?url=/assets/cv-spec2-2.jpg&amp;w=800" srcset="/.netlify/images?url=/assets/cv-spec2-2.jpg&amp;w=300 300w, /.netlify/images?url=/assets/cv-spec2-2.jpg&amp;w=500 500w, /.netlify/images?url=/assets/cv-spec2-2.jpg&amp;w=800 800w" sizes="(max-width: 640px) 50vw, 350px" alt="Styles page"></div>
-        <p class="trio-cap"><b>The look</b> · documented styles with an indicative cost range</p>
-      </div>
-      <div>
-        <div class="q-page"><img loading="lazy" decoding="async" src="/.netlify/images?url=/assets/cv-rooms2-5.jpg&amp;w=800" srcset="/.netlify/images?url=/assets/cv-rooms2-5.jpg&amp;w=300 300w, /.netlify/images?url=/assets/cv-rooms2-5.jpg&amp;w=500 500w, /.netlify/images?url=/assets/cv-rooms2-5.jpg&amp;w=800 800w" sizes="(max-width: 640px) 50vw, 350px" alt="Kitchen materials page with rates"></div>
-        <p class="trio-cap"><b>The material</b> · named options per room, with reference images</p>
-      </div>
-      <div>
-        <div class="q-page"><img loading="lazy" decoding="async" src="/.netlify/images?url=/assets/cv-rooms2-6.jpg&amp;w=800" srcset="/.netlify/images?url=/assets/cv-rooms2-6.jpg&amp;w=300 300w, /.netlify/images?url=/assets/cv-rooms2-6.jpg&amp;w=500 500w, /.netlify/images?url=/assets/cv-rooms2-6.jpg&amp;w=800 800w" sizes="(max-width: 640px) 50vw, 350px" alt="Countertop materials with premium tiers"></div>
-        <p class="trio-cap"><b>The tiers</b> · concrete to butcher block, rated per sqft</p>
-      </div>
-      <div>
-        <div class="q-page"><img loading="lazy" decoding="async" src="/.netlify/images?url=/assets/cv-rooms2-7.jpg&amp;w=800" srcset="/.netlify/images?url=/assets/cv-rooms2-7.jpg&amp;w=300 300w, /.netlify/images?url=/assets/cv-rooms2-7.jpg&amp;w=500 500w, /.netlify/images?url=/assets/cv-rooms2-7.jpg&amp;w=800 800w" sizes="(max-width: 640px) 50vw, 350px" alt="Countertop materials, luxury to affordable"></div>
-        <p class="trio-cap"><b>The range</b> · luxury to budget, every option priced</p>
-      </div>
-      <div>
-        <div class="q-page"><img loading="lazy" decoding="async" src="/.netlify/images?url=/assets/cv-spec2-3.jpg&amp;w=800" srcset="/.netlify/images?url=/assets/cv-spec2-3.jpg&amp;w=300 300w, /.netlify/images?url=/assets/cv-spec2-3.jpg&amp;w=500 500w, /.netlify/images?url=/assets/cv-spec2-3.jpg&amp;w=800 800w" sizes="(max-width: 640px) 50vw, 350px" alt="What the rates cover page"></div>
-        <p class="trio-cap"><b>The money</b> · what the rates cover, and what they don't</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section>
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <h2>Inside the decks.</h2>
-      <p>Real pages from the library. Click any page to open it: named boards with palettes, room-by-room materials with indicative rates, and the styles that anchor each spec.</p>
+      <h2>Pages from the decks.</h2>
+      <p>Every deck has three kinds of page. Style pages set the direction, material pages name the options in costed tiers, and rate pages say what the numbers cover. Tap a page to see it larger.</p>
     </div>
     <div class="viewer reveal">
-      <div class="viewer-main shot"><img loading="lazy" decoding="async" id="viewerMain" src="/.netlify/images?url=/assets/cv-spec2-2.jpg&amp;w=800" srcset="/.netlify/images?url=/assets/cv-spec2-2.jpg&amp;w=300 300w, /.netlify/images?url=/assets/cv-spec2-2.jpg&amp;w=500 500w, /.netlify/images?url=/assets/cv-spec2-2.jpg&amp;w=800 800w" sizes="(max-width: 640px) 50vw, 350px" alt="Deck page, enlarged"></div>
+      <div class="viewer-main shot"><img loading="lazy" decoding="async" id="viewerMain" src="/.netlify/images?url=/assets/cv-spec2-2.jpg&amp;w=800" width="1100" height="1554" alt="Deck page, enlarged"></div>
       <div class="viewer-side">
-        <h3 id="viewerT">Documented styles</h3>
-        <p class="viewer-note" id="viewerX">Each style is named, shown and given an indicative cost range, so "modern" stops being a vague word and becomes a decision the client can sign.</p>
+        <h3 id="viewerT">Styles</h3>
+        <p class="viewer-note" id="viewerX">Each style is named, shown and given an indicative cost range.</p>
         <div class="viewer-thumbs">
-          <button class="vthumb on" type="button" data-t="Documented styles" data-x="Each style is named, shown and given an indicative cost range, so &quot;modern&quot; stops being a vague word and becomes a decision the client can sign."><img loading="lazy" decoding="async" src="/.netlify/images?url=/assets/cv-spec2-2.jpg&amp;w=800" srcset="/.netlify/images?url=/assets/cv-spec2-2.jpg&amp;w=300 300w, /.netlify/images?url=/assets/cv-spec2-2.jpg&amp;w=500 500w, /.netlify/images?url=/assets/cv-spec2-2.jpg&amp;w=800 800w" sizes="(max-width: 640px) 50vw, 350px" alt="Styles page"></button>
-          <button class="vthumb" type="button" data-t="Room materials, rated" data-x="Every material option for the room, named with a reference image and an indicative rate per sqft. The budget talk happens in the same meeting as the look."><img loading="lazy" decoding="async" src="/.netlify/images?url=/assets/cv-rooms2-5.jpg&amp;w=800" srcset="/.netlify/images?url=/assets/cv-rooms2-5.jpg&amp;w=300 300w, /.netlify/images?url=/assets/cv-rooms2-5.jpg&amp;w=500 500w, /.netlify/images?url=/assets/cv-rooms2-5.jpg&amp;w=800 800w" sizes="(max-width: 640px) 50vw, 350px" alt="Kitchen materials page with rates"></button>
-          <button class="vthumb" type="button" data-t="Basis of estimates" data-x="What the numbers include, what they exclude, and what moves them. This page is why the quote doesn't get argued three weeks later."><img loading="lazy" decoding="async" src="/.netlify/images?url=/assets/cv-rooms2-3.jpg&amp;w=800" srcset="/.netlify/images?url=/assets/cv-rooms2-3.jpg&amp;w=300 300w, /.netlify/images?url=/assets/cv-rooms2-3.jpg&amp;w=500 500w, /.netlify/images?url=/assets/cv-rooms2-3.jpg&amp;w=800 800w" sizes="(max-width: 640px) 50vw, 350px" alt="Basis of estimates page"></button>
-          <button class="vthumb" type="button" data-t="Surfaces &amp; systems" data-x="Floors, walls, ceilings and the systems behind them, specified the way a working drawing would, so nothing is left to site improvisation."><img loading="lazy" decoding="async" src="/.netlify/images?url=/assets/canva-sys-2.jpg&amp;w=800" srcset="/.netlify/images?url=/assets/canva-sys-2.jpg&amp;w=300 300w, /.netlify/images?url=/assets/canva-sys-2.jpg&amp;w=500 500w, /.netlify/images?url=/assets/canva-sys-2.jpg&amp;w=800 800w" sizes="(max-width: 640px) 50vw, 350px" alt="Surfaces flat-lay page"></button>
-          <button class="vthumb" type="button" data-t="Named mood boards" data-x="Sage &amp; Walnut, Teal &amp; Marble: each board is a complete direction with its finishes listed, so the client approves a look rather than a vibe."><img loading="lazy" decoding="async" src="/.netlify/images?url=/assets/cv-mbc-01.jpg&amp;w=800" srcset="/.netlify/images?url=/assets/cv-mbc-01.jpg&amp;w=300 300w, /.netlify/images?url=/assets/cv-mbc-01.jpg&amp;w=500 500w, /.netlify/images?url=/assets/cv-mbc-01.jpg&amp;w=800 800w" sizes="(max-width: 640px) 50vw, 350px" alt="Mood boards: Sage and Walnut, Teal and Marble"></button>
-          <button class="vthumb" type="button" data-t="Boards for every taste" data-x="Powder Blue, Forest &amp; Brass: enough directions that a client meeting never dead-ends on &quot;show me something else.&quot;"><img loading="lazy" decoding="async" src="/.netlify/images?url=/assets/cv-mbc-02.jpg&amp;w=800" srcset="/.netlify/images?url=/assets/cv-mbc-02.jpg&amp;w=300 300w, /.netlify/images?url=/assets/cv-mbc-02.jpg&amp;w=500 500w, /.netlify/images?url=/assets/cv-mbc-02.jpg&amp;w=800 800w" sizes="(max-width: 640px) 50vw, 350px" alt="Mood boards: Powder Blue, Forest and Brass"></button>
-          <button class="vthumb" type="button" data-t="Warm and grounded" data-x="Travertine &amp; Blush, Stone &amp; Fluted Timber: earthy schemes with the spaces they suit noted, so juniors can pitch them without briefing."><img loading="lazy" decoding="async" src="/.netlify/images?url=/assets/cv-mbc-04.jpg&amp;w=800" srcset="/.netlify/images?url=/assets/cv-mbc-04.jpg&amp;w=300 300w, /.netlify/images?url=/assets/cv-mbc-04.jpg&amp;w=500 500w, /.netlify/images?url=/assets/cv-mbc-04.jpg&amp;w=800 800w" sizes="(max-width: 640px) 50vw, 350px" alt="Mood boards: Travertine and Blush, Stone and Fluted Timber"></button>
-          <button class="vthumb" type="button" data-t="Colour palettes, with hex" data-x="Terracotta &amp; Slate, Steel Blue, Taupe &amp; Plum: five colours apiece with the hex printed on the swatch, so the painter and the client read the same number."><img loading="lazy" decoding="async" src="/.netlify/images?url=/assets/cv-pal-01.jpg&amp;w=800" srcset="/.netlify/images?url=/assets/cv-pal-01.jpg&amp;w=300 300w, /.netlify/images?url=/assets/cv-pal-01.jpg&amp;w=500 500w, /.netlify/images?url=/assets/cv-pal-01.jpg&amp;w=800 800w" sizes="(max-width: 640px) 50vw, 350px" alt="Colour palettes with hex values"></button>
+          <button class="vthumb on" type="button" data-t="Styles" data-x="Each style is named, shown and given an indicative cost range."><img loading="lazy" decoding="async" src="/.netlify/images?url=/assets/cv-spec2-2.jpg&amp;w=800" width="1100" height="1554" alt="Styles page"></button>
+          <button class="vthumb" type="button" data-t="Room materials" data-x="Every material option for the room, named with a reference image and an indicative rate per sqft."><img loading="lazy" decoding="async" src="/.netlify/images?url=/assets/cv-rooms2-5.jpg&amp;w=800" width="1100" height="1554" alt="Kitchen materials page with rates"></button>
+          <button class="vthumb" type="button" data-t="Countertops, premium tiers" data-x="Concrete to butcher block, each rated per sqft."><img loading="lazy" decoding="async" src="/.netlify/images?url=/assets/cv-rooms2-6.jpg&amp;w=800" width="1100" height="1554" alt="Countertop materials with premium tiers"></button>
+          <button class="vthumb" type="button" data-t="Countertops, luxury to budget" data-x="The same surface from luxury to budget, with every option priced."><img loading="lazy" decoding="async" src="/.netlify/images?url=/assets/cv-rooms2-7.jpg&amp;w=800" width="1100" height="1554" alt="Countertop materials, luxury to affordable"></button>
+          <button class="vthumb" type="button" data-t="Basis of estimates" data-x="What the rates include, what they leave out and what moves them."><img loading="lazy" decoding="async" src="/.netlify/images?url=/assets/cv-rooms2-3.jpg&amp;w=800" width="1100" height="1554" alt="Basis of estimates page"></button>
+          <button class="vthumb" type="button" data-t="Surfaces and systems" data-x="Floors, walls, ceilings and the systems behind them, specified the way a working drawing would be."><img loading="lazy" decoding="async" src="/.netlify/images?url=/assets/canva-sys-2.jpg&amp;w=800" width="1100" height="1554" alt="Surfaces flat-lay page"></button>
         </div>
       </div>
     </div>
-    <div class="fmt-row reveal">
-      <span class="canva-chip" aria-label="Print-ready PDF"><i></i><b>Print-ready PDF</b>, open and hand it over</span>
-      <span><b>Every material</b> named, pictured and rated per sqft</span>
-      <span><b>Present as PDF</b> or straight from the deck</span>
-      <span><b>What you can edit:</b> the questionnaires (Word). The decks are finished PDFs.</span>
-    </div>
+    <p class="toc-note reveal">The decks are print-ready PDFs that you present as they are. The questionnaires are the part you can edit, in Word.</p>
   </div>
 </section>
 
 <section>
   <div class="wrap">
     <div class="sec-head reveal">
-      <h2>Start with the questions, not the guesswork.</h2>
-      <p><span class="n">32</span> client questionnaires, one per building type: 17 for architecture, 15 for interiors. Send it before the first meeting and the brief arrives written down, in the client's own words, with the budget already on the page. Prefer it online? Each one also ships with a script that rebuilds it as a Google Form in your own Drive, so the client can fill it in from their phone and the answers come back already sorted into a spreadsheet.</p>
+      <h2>32 client questionnaires.</h2>
+      <p>One for each building type: 17 for architecture and 15 for interiors. Send it before the first meeting and the brief comes back in the client's own words, with the budget already on the page. Each one also comes with a script that rebuilds it as a Google Form in your own Drive, so the client can fill it in on a phone and the answers arrive sorted in a spreadsheet.</p>
     </div>
     <div class="q-row" data-stagger>
       <div class="q-page"><img loading="lazy" decoding="async" src="/.netlify/images?url=/assets/q-res-cover.jpg&amp;w=800" srcset="/.netlify/images?url=/assets/q-res-cover.jpg&amp;w=300 300w, /.netlify/images?url=/assets/q-res-cover.jpg&amp;w=500 500w, /.netlify/images?url=/assets/q-res-cover.jpg&amp;w=800 800w" sizes="(max-width: 640px) 50vw, 350px" alt="Residential questionnaire cover: 54 questions across 19 sheets"></div>
       <div class="q-page"><img loading="lazy" decoding="async" src="/.netlify/images?url=/assets/q-res-inside.jpg&amp;w=800" srcset="/.netlify/images?url=/assets/q-res-inside.jpg&amp;w=300 300w, /.netlify/images?url=/assets/q-res-inside.jpg&amp;w=500 500w, /.netlify/images?url=/assets/q-res-inside.jpg&amp;w=800 800w" sizes="(max-width: 640px) 50vw, 350px" alt="Questionnaire inside page: the household and the property"></div>
       <div class="q-page"><img loading="lazy" decoding="async" src="/.netlify/images?url=/assets/q-arch-cover.jpg&amp;w=800" srcset="/.netlify/images?url=/assets/q-arch-cover.jpg&amp;w=300 300w, /.netlify/images?url=/assets/q-arch-cover.jpg&amp;w=500 500w, /.netlify/images?url=/assets/q-arch-cover.jpg&amp;w=800 800w" sizes="(max-width: 640px) 50vw, 350px" alt="Private residence architecture questionnaire cover"></div>
     </div>
-    <ul class="check" data-stagger style="margin-top:1.8rem; grid-template-columns:1fr 1fr; display:grid; gap:.7rem 2.5rem;">
-      <li><span class="tick"></span><span><b>17 architecture types</b>: private residence, apartment, farmhouse, hotel, hospital, school, office, retail, restaurant, showroom, factory, sports, theatre, museum, religious, banquet, wellness</span></li>
-      <li><span class="tick"></span><span><b>15 interior types</b>: residential, office, retail, hotel, healthcare, restaurant, salon &amp; spa, gym, co-working, educational, event space, museum, showroom, cinema, factory</span></li>
-      <li><span class="tick"></span><span><b>Three formats each</b>: print-ready PDF, editable Word, and a Google Form you build from the included script</span></li>
-      <li><span class="tick"></span><span><b>Scope, budget and programme asked early</b>, so the money conversation happens before the drawings, not after</span></li>
-    </ul>
+    <dl class="facts reveal" style="margin-top:2.4rem">
+      <dt>Architecture</dt>
+      <dd>17 building types: private residence, apartment, farmhouse, hotel, hospital, school, office, retail, restaurant, showroom, factory, sports, theatre, museum, religious, banquet and wellness.</dd>
+      <dt>Interiors</dt>
+      <dd>15 types: residential, office, retail, hotel, healthcare, restaurant, salon and spa, gym, co-working, educational, event space, museum, showroom, cinema and factory.</dd>
+      <dt>Formats</dt>
+      <dd>Each one as a print-ready PDF, an editable Word file and a Google Form you build from the included script.</dd>
+      <dt>Asked early</dt>
+      <dd>Scope, budget and programme, so the money is discussed before the drawings start.</dd>
+    </dl>
     <details class="howto reveal">
       <summary>Setting up the Google Form version: four steps, once per questionnaire</summary>
       <ol>
@@ -283,18 +281,18 @@
     <div class="compare reveal">
       <div class="alone-side">
         <h3>Presentation Library alone</h3>
-        <p class="cp">₹1,199</p>
+        <p class="cp">₹1,299</p>
         <ul>
           <li>All moodboard decks, all sectors</li>
           <li>The full material system, rooms to systems</li>
-          <li>10+ style &amp; material spec decks</li>
-          <li>All 32 client questionnaires</li>
+          <li><span class="n">10</span> style and material specification decks</li>
+          <li>All <span class="n">32</span> client questionnaires</li>
         </ul>
         <button class="btn ghost2" data-buy="presentation" type="button">Get the Presentation Library</button>
       </div>
       <div class="full-side">
         <h3>The Architecture Bundle</h3>
-        <p class="cp">₹1,899 <s style="font-size:1rem; color:var(--on-clay-muted)">₹3,197</s></p>
+        <p class="cp">₹2,399 <s style="font-size:1rem; color:var(--on-clay-muted)">₹3,697</s></p>
         <ul>
           <li>This library, plus the Drafting Library</li>
           <li>Plus Contracts</li>

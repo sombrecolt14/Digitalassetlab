@@ -53,6 +53,7 @@ const FILES = {
     { key: "drafting/07-SketchUp-Decor-Props-and-People.zip", label: "SketchUp: Decor, Props & People", gb: 1.56, group: "The Drafting Library" },
     { key: "drafting/08-SketchUp-Materials-and-Textures.zip", label: "SketchUp: Materials & Textures", gb: 5.18, group: "The Drafting Library" },
     { key: "drafting/09-Floor-Plans-and-Drawings.zip", label: "Floor Plans, Structural & Construction Details", gb: 1.59, group: "The Drafting Library" },
+    { key: "drafting/10-CAD-Dynamic-Blocks.zip", label: "CAD: Dynamic Blocks", gb: 1.05, group: "The Drafting Library" },
   ],
   presentation: [
     { key: "presentation/01-Commercial-Design-Guides.zip", label: "13 Commercial Design Guides", gb: 0.54, group: "The Presentation Library" },

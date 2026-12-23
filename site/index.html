@@ -9,7 +9,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Digital Asset Lab">
 <meta property="og:title" content="Digital Asset Lab — Original Digital Design Templates & Creative Assets">
-<meta property="og:description" content="Ready-to-edit design bundles: 1,365 CAD blocks, 1,070 SketchUp models, moodboard templates and practice documents. Instant download, full commercial licence.">
+<meta property="og:description" content="Ready-to-edit design bundles: 1,305 CAD blocks, 1,070 SketchUp models, moodboard templates and practice documents. Instant download, full commercial licence.">
 <meta property="og:url" content="https://digitalassetlab.in/">
 <meta property="og:image" content="https://digitalassetlab.in/og-2026-09b.jpg">
 <meta property="og:image:width" content="1200">
@@ -55,6 +55,7 @@
     line-height:1.55; -webkit-font-smoothing:antialiased;
   }
   img{ max-width:100%; display:block; }
+  button, input, select, textarea{ font:inherit; }
   a{ color:inherit; text-decoration:none; }
   h1,h2,h3{ text-wrap:balance; font-variation-settings:"opsz" 96; }
   p{ text-wrap:pretty; }
@@ -102,19 +103,6 @@
     text-align:center; font-size:.85rem; font-weight:650; padding:.5rem 1rem;
   }
   .announce b{ font-weight:780; }
-  /* live spot count — a dot that ticks so the number reads as real, not pasted */
-  .announce .live{ position:relative; padding-left:1rem; }
-  .announce .live::before{
-    content:""; position:absolute; left:0; top:50%; margin-top:-.22rem;
-    width:.44rem; height:.44rem; border-radius:999px; background:var(--pop);
-    animation:live-dot 2s ease-out infinite;
-  }
-  @keyframes live-dot{
-    0%{ box-shadow:0 0 0 0 oklch(66% 0.16 42 / .7); }
-    70%{ box-shadow:0 0 0 .5rem oklch(66% 0.16 42 / 0); }
-    100%{ box-shadow:0 0 0 0 oklch(66% 0.16 42 / 0); }
-  }
-  @media (prefers-reduced-motion: reduce){ .announce .live::before{ animation:none; } }
 
   /* ── hero ── */
   .hero{ position:relative; overflow:hidden; }
@@ -149,7 +137,7 @@
   .hero-deal .deal-now{ font-size:clamp(2.1rem, 4.5vw, 3rem); font-weight:780; letter-spacing:-0.02em; font-variant-numeric:tabular-nums; line-height:1; }
   .hero-deal .deal-was{ font-size:1.15rem; color:var(--ink-soft); text-decoration-thickness:2px; }
   .hero-deal .deal-chip{
-    background:var(--pop); color:var(--on-pop); font-size:.72rem; font-weight:780;
+    background:var(--pop); color:var(--on-pop); font-size:.75rem; font-weight:780;
     letter-spacing:.06em; text-transform:uppercase; padding:.4rem .75rem; border-radius:999px;
   }
   .hero-cta{ display:flex; gap:.9rem; margin-top:1.6rem; flex-wrap:wrap; }
@@ -165,7 +153,7 @@
   .fan figure img{ width:100%; }
   .fan figcaption{
     position:absolute; left:0; right:0; bottom:0; padding:1.9rem .7rem .6rem;
-    font-size:.66rem; font-weight:750; letter-spacing:.08em; text-transform:uppercase; color:#fff;
+    font-size:.74rem; font-weight:750; letter-spacing:.08em; text-transform:uppercase; color:#fff;
     background:linear-gradient(to top, oklch(0% 0 0 / .85), transparent);
   }
   .fan figure:nth-child(1){ left:0; top:0; transform:rotate(-5deg); z-index:1; }
@@ -177,9 +165,10 @@
   /* Hairline, because graphite now meets graphite where clay used to meet ink. */
   .ticker{ background:var(--ink); color:var(--paper); overflow:hidden; padding:.85rem 0;
     border-block:1px solid oklch(96% 0.004 250 / .12); }
-  .ticker .track{ display:flex; gap:3.5rem; width:max-content; animation:tick 34s linear infinite; }
-  .ticker span{ font-size:.9rem; font-weight:650; white-space:nowrap; display:flex; align-items:center; gap:.6rem; }
-  .ticker span::before{ content:""; width:.5rem; height:.5rem; background:var(--pop); border-radius:2px; }
+  .ticker .track{ display:flex; width:max-content; animation:tick 34s linear infinite; }
+  .ticker .track > span{ font-size:.9rem; font-weight:650; white-space:nowrap; padding-inline:1.6rem; border-left:1px solid oklch(100% 0 0 / .24); }
+  /* the oblique tick that closes a dimension line on a drawing */
+  .ticker .n{ color:oklch(72% 0.15 47); font-weight:700; }
   @keyframes tick{ to{ transform:translateX(-50%); } }
 
   /* ── featured product (the conversion block) ── */
@@ -241,7 +230,7 @@
   .box .sub{ font-size:.8rem; opacity:.88; margin-top:.3rem; font-weight:450; }
   .box .status{
     position:absolute; top:.85rem; left:.85rem; z-index:2;
-    font-size:.68rem; font-weight:700; letter-spacing:.05em; text-transform:uppercase;
+    font-size:.75rem; font-weight:700; letter-spacing:.05em; text-transform:uppercase;
     padding:.32rem .7rem; border-radius:999px;
     background:oklch(0% 0 0 / .38); backdrop-filter:blur(4px); color:#fff;
   }
@@ -319,7 +308,7 @@
   .vote-chips span:hover{ border-color:var(--paper); background:oklch(96% 0.004 250 / .08); }
   .band form{ display:flex; gap:.7rem; }
   .band input{
-    flex:1; min-width:0; font:inherit; font-size:.95rem;
+    flex:1; min-width:0; font:inherit; font-size:1rem;
     padding:.85rem 1.2rem; border-radius:999px;
     border:1.5px solid oklch(96% 0.004 250 / .3); background:oklch(96% 0.004 250 / .08);
     color:var(--paper);
@@ -422,6 +411,13 @@
     .shelf{ grid-template-columns:repeat(2, 1fr); }
     .box.propose{ grid-column:span 2; aspect-ratio:auto; padding-block:2rem; }
     .band form{ flex-direction:column; }
+    /* phones: price and button straight after the promise, boards after them */
+    .hero-deal{ order:4 } .hero-cta{ order:5 } .hero .fine{ order:6 } .fan{ order:7 }
+  }
+  @media (pointer:coarse){
+    .btn{ min-height:2.75rem; }
+    .foot-grid ul{ gap:0; }
+    .foot-grid a{ display:inline-block; padding-block:.55rem; }
   }
   @media (prefers-reduced-motion: reduce){ .nav nav, .nav-toggle span, .nav-toggle span::before, .nav-toggle span::after{ transition:none; } }
 </style>
@@ -429,7 +425,7 @@
 </head>
 <body>
 
-<div class="announce" data-launch>Code <b>NEW5</b> takes <b>5% off</b></div>
+<div class="announce" data-launch>Launch price has ended · code <b>LAB5</b> takes <b>5% off</b></div>
 
 <header class="site">
   <div class="wrap nav">
@@ -440,7 +436,7 @@
       <a href="#faq">FAQ</a>
       <a href="#next">What's next</a>
     </nav>
-    <a class="btn small" href="#architecture">Get the bundle · ₹1,899</a>
+    <a class="btn small" href="#architecture">Get the bundle · ₹2,399</a>
     <a class="cart" href="/checkout.html" aria-label="View cart">
       <svg viewBox="0 0 24 24"><path d="M6 8h12l-1.2 11a2 2 0 0 1-2 1.8H9.2a2 2 0 0 1-2-1.8L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
     </a>
@@ -454,15 +450,15 @@
       <div class="eyebrow reveal">For architects &amp; interior designers</div>
       <h1 class="reveal" style="transition-delay:.04s">Your next project, <span class="u">already set up</span>.</h1>
       <p class="lede reveal" style="transition-delay:.08s">
-        Everything a studio redraws from scratch: 1,365 CAD blocks, 1,070 SketchUp
+        Everything a studio redraws from scratch: 1,305 CAD blocks, 1,070 SketchUp
         models, 1,646 seamless textures, 160+ style &amp; material pages, 79 mood boards
         and palettes, 32 client questionnaires and 11 contracts that get you paid.
         One download, yours forever.
       </p>
       <div class="hero-deal reveal" style="transition-delay:.12s">
-        <span class="deal-now">₹1,899</span>
-        <s class="deal-was">₹3,197</s>
-        <span class="deal-chip">Everything · save 41%</span>
+        <span class="deal-now">₹2,399</span>
+        <s class="deal-was">₹3,697</s>
+        <span class="deal-chip">Everything · save 35%</span>
       </div>
       <div class="hero-cta reveal" style="transition-delay:.16s">
         <a class="btn" href="/architecture-bundle.html">Get the Architecture Bundle</a>
@@ -471,17 +467,17 @@
       <p class="fine reveal" style="transition-delay:.2s">Instant download · Full commercial licence · Lifetime updates</p>
     </div>
     <div class="fan reveal" style="transition-delay:.1s">
-      <figure><img src="/assets/canva-rooms-1.jpg" alt="Materials by room: 88 room-by-room material options with cost tiers"><figcaption>Materials &amp; rates</figcaption></figure>
-      <figure><img src="/assets/canva-contract-1.jpg" alt="Client contract template, ready to edit"><figcaption>Contract templates</figcaption></figure>
-      <figure><img src="/assets/cv-mbc-01.jpg" alt="Mood boards: Sage &amp; Walnut, Teal &amp; Marble"><figcaption>Mood boards &amp; palettes</figcaption></figure>
+      <figure><img src="/.netlify/images?url=/assets/canva-rooms-1.jpg&amp;w=700" srcset="/.netlify/images?url=/assets/canva-rooms-1.jpg&amp;w=400 400w, /.netlify/images?url=/assets/canva-rooms-1.jpg&amp;w=700 700w" sizes="(max-width: 900px) 46vw, 26vw" alt="Materials by room: 88 room-by-room material options with cost tiers"><figcaption>Materials &amp; rates</figcaption></figure>
+      <figure><img src="/.netlify/images?url=/assets/canva-contract-1.jpg&amp;w=700" srcset="/.netlify/images?url=/assets/canva-contract-1.jpg&amp;w=400 400w, /.netlify/images?url=/assets/canva-contract-1.jpg&amp;w=700 700w" sizes="(max-width: 900px) 46vw, 26vw" alt="Client contract template, ready to edit"><figcaption>Contract templates</figcaption></figure>
+      <figure><img src="/.netlify/images?url=/assets/cv-mbc-01.jpg&amp;w=700" srcset="/.netlify/images?url=/assets/cv-mbc-01.jpg&amp;w=400 400w, /.netlify/images?url=/assets/cv-mbc-01.jpg&amp;w=700 700w" sizes="(max-width: 900px) 46vw, 26vw" alt="Mood boards: Sage &amp; Walnut, Teal &amp; Marble"><figcaption>Mood boards &amp; palettes</figcaption></figure>
     </div>
   </div>
 </section>
 
 <div class="ticker" aria-hidden="true">
   <div class="track">
-    <span>1,365 CAD blocks</span><span>1,070 SketchUp models</span><span>1,646 seamless textures</span><span>79 mood boards &amp; palettes</span><span>160+ style &amp; material pages</span><span>32 client questionnaires</span><span>300+ material &amp; labour rates</span><span>11 contract templates</span>
-    <span>1,365 CAD blocks</span><span>1,070 SketchUp models</span><span>1,646 seamless textures</span><span>79 mood boards &amp; palettes</span><span>160+ style &amp; material pages</span><span>32 client questionnaires</span><span>300+ material &amp; labour rates</span><span>11 contract templates</span>
+    <span><span class="n">1,305</span> CAD blocks</span><span><span class="n">1,070</span> SketchUp models</span><span><span class="n">1,646</span> seamless textures</span><span><span class="n">79</span> mood boards &amp; palettes</span><span><span class="n">160+</span> style &amp; material pages</span><span><span class="n">32</span> client questionnaires</span><span><span class="n">300+</span> material &amp; labour rates</span><span><span class="n">11</span> contract templates</span>
+    <span><span class="n">1,305</span> CAD blocks</span><span><span class="n">1,070</span> SketchUp models</span><span><span class="n">1,646</span> seamless textures</span><span><span class="n">79</span> mood boards &amp; palettes</span><span><span class="n">160+</span> style &amp; material pages</span><span><span class="n">32</span> client questionnaires</span><span><span class="n">300+</span> material &amp; labour rates</span><span><span class="n">11</span> contract templates</span>
   </div>
 </div>
 
@@ -495,18 +491,18 @@
       <p class="spread-note">A mood board page and a colour palette page. Every board names its finishes; every palette prints its hex values.</p>
     </div>
     <div>
-      <span class="chip reveal">Launch price</span>
+      <span class="chip reveal">Launch price ended</span>
       <h2 class="reveal">The Architecture Bundle</h2>
       <p class="reveal" style="margin-top:.6rem; color:var(--on-clay-muted); font-size:.96rem;">Three libraries in one purchase: the presentation system, the drafting library and the paperwork. Each is also sold on its own.</p>
       <div class="worth reveal" aria-label="What's inside this bundle">
-        <div class="row"><span>Presentation Library · boards, styles, materials, questionnaires</span><s>₹1,199</s></div>
-        <div class="row"><span>Drafting Library · CAD templates, SketchUp, textures</span><s>₹1,199</s></div>
-        <div class="row"><span>Contracts · 11 templates, 155 typeset pages</span><s>₹799</s></div>
-        <div class="row total"><span>Bought separately</span><s>₹3,197</s></div>
-        <div class="row pay"><span>Today, everything</span><span>₹1,899 <span class="save">Save ₹1,298</span></span></div>
+        <div class="row"><span>Presentation Library · boards, styles, materials, questionnaires</span><s>₹1,299</s></div>
+        <div class="row"><span>Drafting Library · CAD templates, SketchUp, textures</span><s>₹1,499</s></div>
+        <div class="row"><span>Contracts · 11 templates, 155 typeset pages</span><s>₹899</s></div>
+        <div class="row total"><span>Bought separately</span><s>₹3,697</s></div>
+        <div class="row pay"><span>Today, everything</span><span>₹2,399 <span class="save">Save ₹1,298</span></span></div>
       </div>
       <div class="feature-cta reveal">
-        <button class="btn pop" data-buy="architecture">Get instant access · ₹1,899</button>
+        <button class="btn pop" data-buy="architecture">Get instant access · ₹2,399</button>
         <span class="trust">Instant delivery · Secure UPI &amp; card checkout · Lifetime updates</span>
       </div>
     </div>
@@ -518,28 +514,28 @@
     <div class="shelf-label reveal">The shelf · one bundle, or any library alone</div>
     <div class="shelf">
       <a class="box arch reveal" href="/architecture-bundle.html">
-        <span class="status live">Everything · ₹1,899</span>
+        <span class="status live">Everything · ₹2,399</span>
         <div class="art" aria-hidden="true">
           <img src="/assets/tile-bundle-v2.jpg" alt="">
         </div>
         <div class="label"><h3>The Architecture Bundle</h3><p class="sub">All three libraries · save ₹1,298</p></div>
       </a>
       <a class="box reveal" href="/presentation-library.html" style="transition-delay:.06s">
-        <span class="status live">₹1,199</span>
+        <span class="status live">₹1,299</span>
         <div class="art" aria-hidden="true">
           <img src="/assets/tile-presentation.jpg" alt="">
         </div>
         <div class="label"><h3>Presentation Library</h3><p class="sub">Mood boards · styles · materials</p></div>
       </a>
       <a class="box reveal" href="/drafting-library.html" style="transition-delay:.12s">
-        <span class="status live">₹1,199</span>
+        <span class="status live">₹1,499</span>
         <div class="art" aria-hidden="true">
           <img src="/assets/tile-drafting.png" alt="">
         </div>
         <div class="label"><h3>Drafting Library</h3><p class="sub">CAD templates · SketchUp · textures</p></div>
       </a>
       <a class="box reveal" href="/contracts-billing.html" style="transition-delay:.18s">
-        <span class="status live">₹799</span>
+        <span class="status live">₹899</span>
         <div class="art" aria-hidden="true">
           <img src="/assets/canva-contract-1.jpg" alt="" style="object-position:top">
         </div>
@@ -606,7 +602,7 @@
       </details>
       <details>
         <summary>Will the price change?</summary>
-        <p>Yes. ₹1,899 is an introductory price and will rise later. Bundles also keep growing with free updates, so buying early gets more for less.</p>
+        <p>It already has. The launch price has ended and the bundle is now ₹2,399. Bundles keep growing with free updates, so what you buy today gets bigger at no extra cost.</p>
       </details>
       <details>
         <summary>What if something goes wrong with my order?</summary>
