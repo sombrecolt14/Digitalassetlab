@@ -12,7 +12,7 @@
     architecture: {
       label: "The Architecture Bundle",
       price: 2399,
-      worth: 3497,
+      worth: 3697,
       blurb: "All three libraries: presentation, drafting, contracts",
       href: "/architecture-bundle.html",
       points: [
@@ -26,7 +26,7 @@
     },
     presentation: {
       label: "The Presentation Library",
-      price: 1199,
+      price: 1299,
       blurb: "Mood boards, styles, materials and 32 client questionnaires",
       href: "/presentation-library.html",
       points: [
@@ -52,7 +52,7 @@
     },
     contracts: {
       label: "Contracts",
-      price: 799,
+      price: 899,
       blurb: "11 contract templates, 155 typeset pages",
       href: "/contracts-billing.html",
       points: [
@@ -227,7 +227,7 @@
           });
           var res = await r.json();
           if (res && res.valid) couponWin(res);
-          else if (res && res.reason === "expired") couponFail("The launch code has been used up. Try NEW5 instead.");
+          else if (res && res.reason === "expired") couponFail("The launch code has been used up. Try LAB5 instead.");
           else couponFail("That code isn't valid.");
         } catch (e3) {
           couponFail("Couldn't check that code. Try again in a moment.");

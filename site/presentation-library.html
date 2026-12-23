@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://digitalassetlab.in/presentation-library.html">
 <meta property="og:type" content="product">
 <meta property="og:site_name" content="Digital Asset Lab">
-<meta property="og:title" content="The Presentation Library · ₹1,199">
+<meta property="og:title" content="The Presentation Library · ₹1,299">
 <meta property="og:description" content="Fifteen decks: moodboards and colour palettes, style specifications for 10+ space types, and a complete material system with indicative Indian rates. Plus 32 client questionnaires in PDF, Word and Google Form. Print-ready PDFs.">
 <meta property="og:url" content="https://digitalassetlab.in/presentation-library.html">
 <meta property="og:image" content="https://digitalassetlab.in/og-2026-09b.jpg">
@@ -43,10 +43,10 @@
   .ph-hero .crumb2{ margin:0; color:var(--on-clay-muted); }
   .ph-hero .crumb2 a{ color:inherit; }
   .ph-hero .crumb2 b{ color:var(--on-clay); }
-  .ph-hero h1{ margin-top:1.6rem; font-size:clamp(2.6rem, 4.6vw, 4.2rem); font-weight:300; letter-spacing:-0.04em; line-height:1; }
+  .ph-hero h1{ margin-top:1.6rem; font-size:clamp(2.1rem, 4.4vw, 3.8rem); font-weight:760; letter-spacing:-0.03em; line-height:1.03; }
   .ph-lede{ margin-top:1.4rem; font-size:1.05rem; line-height:1.6; color:var(--on-clay-muted); max-width:42ch; }
   .ph-buy{ display:flex; align-items:center; gap:1.2rem 2.2rem; flex-wrap:wrap; margin-top:2.1rem; padding-top:1.5rem; border-top:1px solid oklch(100% 0 0 / .14); }
-  .ph-price .now{ display:block; font-size:2.5rem; font-weight:330; letter-spacing:-0.035em; line-height:1; font-variant-numeric:tabular-nums; }
+  .ph-price .now{ display:block; font-size:2.5rem; font-weight:760; letter-spacing:-0.02em; line-height:1; font-variant-numeric:tabular-nums; }
   .ph-price .was, .ph-price .fmt{ display:block; margin-top:.4rem; font-size:.8rem; color:var(--on-clay-muted); }
   .ph-price .was a{ color:var(--on-clay); }
   .ph-price .fmt{ margin-top:.1rem; }
@@ -62,12 +62,17 @@
     }
     .ph-hero .wrap{ margin-top:-3.5rem; padding-block:0 2.8rem; }
   }
+  /* phones: a shorter photo so the price and button make the first screen */
+  @media (max-width: 640px){
+    .ph-hero-ph{ height:56vw; }
+    .ph-buy{ margin-top:1.4rem; padding-top:1.1rem; }
+  }
 </style>
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 </head>
 <body>
 
-<div class="announce" data-launch>Launch price has ended · code <b>NEW5</b> takes <b>5% off</b></div>
+<div class="announce" data-launch>Launch price has ended · code <b>LAB5</b> takes <b>5% off</b></div>
 
 <header class="site">
   <div class="wrap nav">
@@ -94,9 +99,9 @@
       <h1>Walk into every meeting with the answer.</h1>
       <p class="ph-lede">Moodboards, styles and a complete material system: every board, palette, material and rate a client conversation can reach for, across residential, commercial and hospitality work. Plus 32 client questionnaires to get the brief in writing before any of it starts.</p>
       <div class="ph-buy">
-        <div class="ph-price"><span class="now">₹1,199</span><span class="was">or inside <a href="/architecture-bundle.html">the full bundle · ₹2,399</a></span><span class="fmt">15 decks and 32 client questionnaires</span></div>
+        <div class="ph-price"><span class="now">₹1,299</span><span class="was">or inside <a href="/architecture-bundle.html">the full bundle · ₹2,399</a></span><span class="fmt">15 decks and 32 client questionnaires</span></div>
         <div class="ph-btns">
-          <button class="btn light" data-buy="presentation" type="button">Get the Presentation Library · ₹1,199</button>
+          <button class="btn light" data-buy="presentation" type="button">Get the Presentation Library · ₹1,299</button>
           <button class="btn ghost" data-buy="architecture" type="button">Get everything · ₹2,399</button>
         </div>
       </div>
@@ -276,18 +281,18 @@
     <div class="compare reveal">
       <div class="alone-side">
         <h3>Presentation Library alone</h3>
-        <p class="cp">₹1,199</p>
+        <p class="cp">₹1,299</p>
         <ul>
           <li>All moodboard decks, all sectors</li>
           <li>The full material system, rooms to systems</li>
-          <li>10 style and material specification decks</li>
-          <li>All 32 client questionnaires</li>
+          <li><span class="n">10</span> style and material specification decks</li>
+          <li>All <span class="n">32</span> client questionnaires</li>
         </ul>
         <button class="btn ghost2" data-buy="presentation" type="button">Get the Presentation Library</button>
       </div>
       <div class="full-side">
         <h3>The Architecture Bundle</h3>
-        <p class="cp">₹2,399 <s style="font-size:1rem; color:var(--on-clay-muted)">₹3,497</s></p>
+        <p class="cp">₹2,399 <s style="font-size:1rem; color:var(--on-clay-muted)">₹3,697</s></p>
         <ul>
           <li>This library, plus the Drafting Library</li>
           <li>Plus Contracts</li>

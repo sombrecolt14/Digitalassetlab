@@ -15,11 +15,11 @@ const after = (code, open, ...keys) => {
 
 // Catalogue
 assert.equal(rupees(priceOf("architecture")), 2399);
-assert.equal(rupees(priceOf("presentation", "drafting", "contracts")), 3497);
+assert.equal(rupees(priceOf("presentation", "drafting", "contracts")), 3697);
 
 // The advertised drops
 assert.equal(after("NEW15", true, "architecture"), 2039, "NEW15 on the bundle");
-assert.equal(after("NEW5", true, "architecture"), 2279, "NEW5 on the bundle");
+assert.equal(after("LAB5", true, "architecture"), 2279, "LAB5 on the bundle");
 
 // Codes are case- and whitespace-insensitive, because buyers paste them
 assert.equal(after(" new15 ", true, "architecture"), 2039);
@@ -28,19 +28,20 @@ assert.equal(after(" new15 ", true, "architecture"), 2039);
 assert.equal(discountFor(239900, 15) % 100, 0);
 assert.equal(discountFor(199800, 15), 30000);
 
-// Launch-only expiry: NEW15 dies with the last spot, NEW5 carries on
+// Launch-only expiry: NEW15 dies with the last spot, LAB5 carries on
 assert.equal(couponRule("NEW15", false).valid, false);
 assert.equal(couponRule("NEW15", false).reason, "expired");
 assert.equal(after("NEW15", false, "architecture"), 2399, "expired code charges full price");
-assert.equal(after("NEW5", false, "architecture"), 2279, "NEW5 outlives the launch");
+assert.equal(after("LAB5", false, "architecture"), 2279, "LAB5 outlives the launch");
 
 // Anything else is worth nothing
 assert.equal(couponRule("FREE", true).valid, false);
+assert.equal(couponRule("NEW5", false).valid, false, "NEW5 is retired");
 assert.equal(couponRule("", true).valid, false);
 assert.equal(after("FREE", true, "architecture"), 2399);
 
 // Codes apply to part-carts too
-assert.equal(after("NEW15", true, "presentation", "contracts"), 1698);
+assert.equal(after("NEW15", true, "presentation", "contracts"), 1868);
 
 // An empty cart resolves to nothing, never to a default product. Billing a
 // buyer ₹2,399 for a bundle they never chose is the expensive failure here.
@@ -50,4 +51,4 @@ assert.equal(resolveProducts({ products: ["nope"] }), null, "unknown key must no
 assert.deepEqual(resolveProducts({ products: ["contracts"] }).keys, ["contracts"]);
 assert.deepEqual(resolveProducts({ product: "architecture" }).keys, ["architecture"], "legacy single key still works");
 
-console.log("pricing ok: bundle 2399, NEW15 2039, NEW5 2279, expiry holds, empty cart resolves to nothing");
+console.log("pricing ok: bundle 2399, NEW15 2039, LAB5 2279, expiry holds, empty cart resolves to nothing");

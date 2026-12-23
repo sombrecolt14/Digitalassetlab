@@ -26,7 +26,7 @@ const {
 
 // Product catalog — prices live server-side only, never trusted from the client.
 // "architecture" is the full bundle; the other three are the same libraries
-// sold separately (₹3,497 apart, ₹2,399 together).
+// sold separately (₹3,697 apart, ₹2,399 together).
 const PRODUCTS = {
   architecture: {
     name: "The Architecture Bundle",
@@ -42,7 +42,7 @@ const PRODUCTS = {
   },
   presentation: {
     name: "The Presentation Library",
-    amount: 119900, // ₹1,199
+    amount: 129900, // ₹1,299
     downloadUrl: process.env.PRESENTATION_DOWNLOAD_URL || "",
     includes: [
       "Mood boards & colour palettes: residential, commercial, hotel",
@@ -69,7 +69,7 @@ const PRODUCTS = {
   },
   contracts: {
     name: "Contracts",
-    amount: 79900, // ₹799
+    amount: 89900, // ₹899
     downloadUrl: process.env.CONTRACTS_DOWNLOAD_URL || "",
     includes: [
       "11 contract templates, 155 typeset pages",
@@ -120,7 +120,7 @@ const COUPONS = {
   // Only while launch spots remain.
   NEW15: { percent: 15, launchOnly: true },
   // The standing code once the launch window closes.
-  NEW5: { percent: 5, launchOnly: false },
+  LAB5: { percent: 5, launchOnly: false },
 };
 
 let soldCache = { at: 0, count: null };
@@ -158,9 +158,9 @@ async function launchStatus() {
   const sold = await launchSold();
   const left = Math.max(0, LAUNCH_TOTAL - sold);
   // ponytail: launch closed by hand on 1 Nov 2026 — NEW15 now answers
-  // "expired", NEW5 is the advertised code. Flip to `left > 0` to reopen.
+  // "expired", LAB5 is the advertised code. Flip to `left > 0` to reopen.
   const open = false;
-  return { sold, left, total: LAUNCH_TOTAL, open, code: open ? "NEW15" : "NEW5" };
+  return { sold, left, total: LAUNCH_TOTAL, open, code: open ? "NEW15" : "LAB5" };
 }
 
 // Pure: what a code is worth, given whether launch spots remain.

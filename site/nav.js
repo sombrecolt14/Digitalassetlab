@@ -60,9 +60,9 @@
 
   var products = drop(link,
     '<a href="/architecture-bundle.html"><b>The Architecture Bundle</b><span class="p">₹2,399</span></a>' +
-    '<a href="/presentation-library.html"><b>Presentation Library</b><span class="p">₹1,199</span></a>' +
+    '<a href="/presentation-library.html"><b>Presentation Library</b><span class="p">₹1,299</span></a>' +
     '<a href="/drafting-library.html"><b>Drafting Library</b><span class="p">₹1,499</span></a>' +
-    '<a href="/contracts-billing.html"><b>Contracts</b><span class="p">₹799</span></a>' +
+    '<a href="/contracts-billing.html"><b>Contracts</b><span class="p">₹899</span></a>' +
     '<a class="all" href="' + link.getAttribute("href") + '">All products →</a>');
 
   // Studio tools sit right after Products on every store page.
