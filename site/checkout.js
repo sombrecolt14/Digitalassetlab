@@ -16,7 +16,7 @@
       blurb: "All three libraries: presentation, drafting, contracts",
       href: "/architecture-bundle.html",
       points: [
-        "<b>1,348 CAD blocks and 1,070 SketchUp models</b>Stop redrawing furniture, fixtures and details on every job.",
+        "<b>1,305 CAD blocks and 1,070 SketchUp models</b>Stop redrawing furniture, fixtures and details on every job.",
         "<b>79 moodboards &amp; palettes, 160+ spec pages</b>Show the client boards they can approve in the first meeting, materials already costed.",
         "<b>32 client questionnaires</b>The brief comes back in writing, in the client's own words, budget included.",
         "<b>11 contracts, 155 pages</b>Fee, stages and revision limit agreed before you draw a line.",
@@ -43,7 +43,7 @@
       blurb: "CAD block templates, SketchUp models, 1,646 textures",
       href: "/drafting-library.html",
       points: [
-        "<b>1,348 CAD blocks</b>One template per category: open a single DWG and the whole library is on the sheet.",
+        "<b>1,305 CAD blocks</b>One template per category: open a single DWG and the whole category is laid out on labelled sheets.",
         "<b>1,070 SketchUp models, cleaned and purged</b>They drop into a scene without dragging junk geometry along.",
         "<b>1,646 seamless textures</b>Sorted by material family, for boards and renders alike.",
         "<b>Standard details, drawn once</b>Stop redrawing them on every project.",

@@ -44,7 +44,7 @@ const START = {
 // read as filler; a colon or a comma says the same thing.
 const FILES = {
   drafting: [
-    { key: "drafting/01-CAD-Blocks.zip", label: "CAD Blocks", gb: 0.41, group: "The Drafting Library" },
+    { key: "drafting/01-CAD-Blocks.zip", label: "CAD Blocks", gb: 0.43, group: "The Drafting Library" },
     { key: "drafting/02-SketchUp-Interior-Scenes.zip", label: "SketchUp: Interior Scenes", gb: 6.52, group: "The Drafting Library" },
     { key: "drafting/03-SketchUp-Exterior-and-Architecture.zip", label: "SketchUp: Exterior & Architecture", gb: 2.69, group: "The Drafting Library" },
     { key: "drafting/04-SketchUp-Furniture.zip", label: "SketchUp: Furniture", gb: 3.02, group: "The Drafting Library" },
