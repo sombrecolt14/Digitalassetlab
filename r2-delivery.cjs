@@ -247,8 +247,9 @@ const { PDFDocument, StandardFonts, rgb, ParseSpeeds } = require("pdf-lib");
 const ascii = (s) => String(s || "").normalize("NFKD").replace(/[^\x20-\x7E]/g, "").replace(/\s+/g, " ").trim();
 
 function licenceLine({ name, email, paymentId }) {
-  const who = [ascii(name), ascii(email)].filter(Boolean).join(", ") || "the buyer";
-  return `Licensed to ${who}, order ${ascii(paymentId)}. For the licensee's own use only: not to be shared, uploaded or resold.`;
+  const n = ascii(name), e = ascii(email);
+  const who = n && e ? `${n} (${e})` : n || e || "the buyer";
+  return `Licensed to ${who}, order ${ascii(paymentId)}. Single-user licence. Not to be copied or redistributed.`;
 }
 
 // pdf-lib yields to the event loop every 100 objects by default, which takes
@@ -258,16 +259,12 @@ async function stampPdf(bytes, line) {
   const font = await doc.embedFont(StandardFonts.Helvetica);
   for (const page of doc.getPages()) {
     const { width } = page.getSize();
-    // 6 pt, shrunk to fit a long name, in the bottom margin under the book's
-    // own footer (which sits 30 to 37 pt above the edge).
-    const size = Math.min(6, (width - 60) / font.widthOfTextAtSize(line, 1));
-    const w = font.widthOfTextAtSize(line, size);
-    const x = (width - w) / 2;
-    // A paper-coloured strip under the line: invisible on the plain pages, and
-    // on the part openers (big numerals run off the bottom edge) it keeps the
-    // line readable instead of grey on navy.
-    page.drawRectangle({ x: x - 4, y: 14 - 2.4, width: w + 8, height: size + 3.6, color: rgb(0.98, 0.98, 0.98), opacity: 0.92 });
-    page.drawText(line, { x, y: 14, size, font, color: rgb(0.42, 0.42, 0.42) });
+    // 5 pt, under the book's own footer (30 to 37 pt above the edge), on the
+    // book's 51 pt text margin. Kept within 300 pt: the part openers' numerals
+    // run off the bottom edge from x = 372 pt, so a longer line would sit on
+    // them. A long name shrinks the type instead.
+    const size = Math.min(5, Math.min(300, width - 102) / font.widthOfTextAtSize(line, 1));
+    page.drawText(line, { x: 51, y: 14, size, font, color: rgb(0.45, 0.45, 0.45) });
   }
   doc.setSubject(line);
   return doc.save({ objectsPerTick: Infinity });

@@ -73,9 +73,9 @@ const r2 = require("./r2-delivery.cjs");
   // order still name the buyer.
   assert.equal(
     r2.licenceLine({ name: "प्रिया", email: "p@x.in", paymentId: "pay_1" }),
-    "Licensed to p@x.in, order pay_1. For the licensee's own use only: not to be shared, uploaded or resold."
+    "Licensed to p@x.in, order pay_1. Single-user licence. Not to be copied or redistributed."
   );
-  assert.ok(r2.licenceLine({ name: "Priya Shārma", email: "p@x.in", paymentId: "pay_1" }).startsWith("Licensed to Priya Sharma, p@x.in"));
+  assert.ok(r2.licenceLine({ name: "Priya Shārma", email: "p@x.in", paymentId: "pay_1" }).startsWith("Licensed to Priya Sharma (p@x.in), order pay_1."));
   const { PDFDocument } = require("pdf-lib");
   const blank = await PDFDocument.create();
   blank.addPage([595, 842]); blank.addPage([595, 842]);
