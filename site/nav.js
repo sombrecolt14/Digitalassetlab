@@ -47,10 +47,9 @@
     .then(function (r) { return r.json(); })
     .then(function (s) {
       if (!s || !s.ok) return;
-      var pct = s.open ? 15 : 5;
-      var html = s.open
-        ? 'Launch code <b>' + s.code + '</b> takes <b>' + pct + "% off</b>"
-        : 'Launch price has ended · code <b>' + s.code + '</b> takes <b>' + pct + "% off</b>";
+      var pct = s.percent;
+      if (!pct) return;
+      var html = (s.open ? "Launch code <b>" : "Code <b>") + s.code + "</b> takes <b>" + pct + "% off</b>";
       bars.forEach(function (b) {
         (b.querySelector("[data-launch-text]") || b).innerHTML = html;
         b.setAttribute("data-live", "1");

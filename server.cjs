@@ -132,8 +132,8 @@ const LAUNCH_START = 1786356657;
 const COUPONS = {
   // Only while launch spots remain.
   NEW15: { percent: 15, launchOnly: true },
-  // The standing code once the launch window closes.
-  LAB5: { percent: 5, launchOnly: false },
+  // The standing code once the launch window closes (LAB5 at 5% until 25 Dec 2026).
+  LAB10: { percent: 10, launchOnly: false },
 };
 
 let soldCache = { at: 0, count: null };
@@ -171,9 +171,11 @@ async function launchStatus() {
   const sold = await launchSold();
   const left = Math.max(0, LAUNCH_TOTAL - sold);
   // ponytail: launch closed by hand on 1 Nov 2026 — NEW15 now answers
-  // "expired", LAB5 is the advertised code. Flip to `left > 0` to reopen.
+  // "expired", LAB10 is the advertised code. Flip to `left > 0` to reopen.
   const open = false;
-  return { sold, left, total: LAUNCH_TOTAL, open, code: open ? "NEW15" : "LAB5" };
+  const code = open ? "NEW15" : "LAB10";
+  // The banners and checkout hint read the percent from here, so they can't drift from COUPONS.
+  return { sold, left, total: LAUNCH_TOTAL, open, code, percent: COUPONS[code].percent };
 }
 
 // Pure: what a code is worth, given whether launch spots remain.

@@ -158,9 +158,8 @@
         .then(function (s) {
           if (!s || !s.ok || !cHint) return;
           cHint.hidden = false;
-          cHint.innerHTML = s.open
-            ? "Use <b>" + s.code + "</b> for 15% off"
-            : "Use <b>" + s.code + "</b> for 5% off.";
+          if (!s.percent) return;
+          cHint.innerHTML = "Use <b>" + s.code + "</b> for " + s.percent + "% off.";
         })
         .catch(function () {});
     }
@@ -210,7 +209,7 @@
           });
           var res = await r.json();
           if (res && res.valid) couponWin(res);
-          else if (res && res.reason === "expired") couponFail("The launch code has been used up. Try LAB5 instead.");
+          else if (res && res.reason === "expired") couponFail("The launch code has been used up. Try LAB10 instead.");
           else couponFail("That code isn't valid.");
         } catch (e3) {
           couponFail("Couldn't check that code. Try again in a moment.");
