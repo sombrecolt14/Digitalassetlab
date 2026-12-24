@@ -249,7 +249,9 @@ const ascii = (s) => String(s || "").normalize("NFKD").replace(/[^\x20-\x7E]/g, 
 function licenceLine({ name, email, paymentId }) {
   const n = ascii(name), e = ascii(email);
   const who = n && e ? `${n} (${e})` : n || e || "the buyer";
-  return `Licensed to ${who}, order ${ascii(paymentId)}. Single-user licence. Not to be copied or redistributed.`;
+  // Razorpay's "pay_" prefix dropped so it reads as an order number; add it
+  // back to look the payment up.
+  return `Licensed to ${who}, order ${ascii(paymentId).replace(/^pay_/, "")}. Single-user licence. Not to be copied or redistributed.`;
 }
 
 // pdf-lib yields to the event loop every 100 objects by default, which takes

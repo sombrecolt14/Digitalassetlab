@@ -73,9 +73,9 @@ const r2 = require("./r2-delivery.cjs");
   // order still name the buyer.
   assert.equal(
     r2.licenceLine({ name: "प्रिया", email: "p@x.in", paymentId: "pay_1" }),
-    "Licensed to p@x.in, order pay_1. Single-user licence. Not to be copied or redistributed."
+    "Licensed to p@x.in, order 1. Single-user licence. Not to be copied or redistributed."
   );
-  assert.ok(r2.licenceLine({ name: "Priya Shārma", email: "p@x.in", paymentId: "pay_1" }).startsWith("Licensed to Priya Sharma (p@x.in), order pay_1."));
+  assert.ok(r2.licenceLine({ name: "Priya Shārma", email: "p@x.in", paymentId: "pay_1" }).startsWith("Licensed to Priya Sharma (p@x.in), order 1."));
   const { PDFDocument } = require("pdf-lib");
   const blank = await PDFDocument.create();
   blank.addPage([595, 842]); blank.addPage([595, 842]);
@@ -156,7 +156,7 @@ const r2 = require("./r2-delivery.cjs");
   assert.ok(!bookLoc.includes("/lighting/Interior-Lighting-Guide.pdf"), "guide must never redirect to the master");
   const copy = await PDFDocument.load(new Uint8Array(await (await fetch(bookLoc)).arrayBuffer()));
   assert.equal(copy.getPageCount(), 116, "stamped copy should keep all 116 pages");
-  assert.match(copy.getSubject() || "", /^Licensed to .*order pay_TEST123\./, "stamped copy should name the order");
+  assert.match(copy.getSubject() || "", /^Licensed to .*order TEST123\./, "stamped copy should name the order");
   console.log(`ok  route: guide stamped and handed over in ${Date.now() - t0} ms`);
   await fetch(r2.presign("licensed/pay_TEST123/Interior-Lighting-Guide.pdf", 60, "DELETE"), { method: "DELETE" });
 
