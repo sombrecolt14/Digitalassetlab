@@ -18,10 +18,10 @@ separately. Prices live in **two** places and must agree:
 
 | Key            | Page                        | Price  |
 | -------------- | --------------------------- | ------ |
-| `architecture` | `architecture-bundle.html`  | ₹1,499 |
-| `presentation` | `presentation-library.html` | ₹999   |
-| `drafting`     | `drafting-library.html`     | ₹1,199 |
-| `contracts`    | `contracts-billing.html`    | ₹599   |
+| `architecture` | `architecture-bundle.html`  | ₹2,399 |
+| `presentation` | `presentation-library.html` | ₹1,299 |
+| `drafting`     | `drafting-library.html`     | ₹1,499 |
+| `contracts`    | `contracts-billing.html`    | ₹899   |
 
 - `server.cjs` → `PRODUCTS` — the amounts actually charged, in paise. The
   client never sends a price; the order total is computed here.
