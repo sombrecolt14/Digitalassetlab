@@ -261,7 +261,12 @@ async function stampPdf(bytes, line) {
     // 6 pt, shrunk to fit a long name, in the bottom margin under the book's
     // own footer (which sits 30 to 37 pt above the edge).
     const size = Math.min(6, (width - 60) / font.widthOfTextAtSize(line, 1));
-    const x = (width - font.widthOfTextAtSize(line, size)) / 2;
+    const w = font.widthOfTextAtSize(line, size);
+    const x = (width - w) / 2;
+    // A paper-coloured strip under the line: invisible on the plain pages, and
+    // on the part openers (big numerals run off the bottom edge) it keeps the
+    // line readable instead of grey on navy.
+    page.drawRectangle({ x: x - 4, y: 14 - 2.4, width: w + 8, height: size + 3.6, color: rgb(0.98, 0.98, 0.98), opacity: 0.92 });
     page.drawText(line, { x, y: 14, size, font, color: rgb(0.42, 0.42, 0.42) });
   }
   doc.setSubject(line);
