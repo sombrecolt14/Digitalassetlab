@@ -111,6 +111,10 @@ const C = {
 // this falls through to the same system stack the site itself falls back to.
 const FONT = "'Bricolage Grotesque',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
 
+// Text from people (a buyer's name, a note typed in the admin page) goes into
+// the email's HTML as text, never as markup.
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
 const priceLabel = (p) => `₹${(p.amount / 100).toLocaleString("en-IN")}`;
 // Names that shipped on older orders, so a legacy webhook still delivers the
 // right library instead of falling through to the bundle.
@@ -119,6 +123,39 @@ const productByName = (name) =>
   PRODUCTS[LEGACY_NAMES[name]] ||
   Object.values(PRODUCTS).find((p) => p.name === name) ||
   PRODUCTS.architecture;
+
+// Which products a payment is for, from its Razorpay notes. Older orders carry
+// only a name. A payment for a studio tool (Budget Planner and the rest, sold on
+// app.digitalassetlab.in from the same Razorpay account) reaches this webhook
+// too, and is not ours to deliver.
+const STUDIO_TOOL = /^(budget-planner|invoice-generator|site-tracker|studio-kit|planner-)/;
+function productKeys(notes) {
+  const { products, product } = notes || {};
+  const keys = String(products || "").split(",").filter((k) => PRODUCTS[k]);
+  if (keys.length) return keys;
+  if (STUDIO_TOOL.test(product || "")) return [];
+  return [Object.keys(PRODUCTS).find((k) => PRODUCTS[k] === productByName(product))];
+}
+
+// ── telling the admin page ────────────────────────────────────────────────
+// The owner's admin page (app.digitalassetlab.in/admin) keeps what happens after
+// a payment: link emails, downloads, links asked for again. Nothing here may
+// ever hold up or break a sale, so it waits 2 seconds at most and swallows every
+// error. Without STORE_KEY it does nothing.
+async function tell(kind, about = {}) {
+  if (!process.env.STORE_KEY) return;
+  try {
+    const r = await fetch((process.env.ADMIN_URL || "https://app.digitalassetlab.in") + "/api/store/event", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-store-key": process.env.STORE_KEY },
+      body: JSON.stringify({ kind, ...about }),
+      signal: AbortSignal.timeout(2000),
+    });
+    if (!r.ok) console.error(`Admin page refused "${kind}": HTTP ${r.status}`);
+  } catch (err) {
+    console.error(`Admin page not told "${kind}":`, err.message);
+  }
+}
 
 // ── launch counter & coupons ──────────────────────────────────────────────
 // Razorpay is the only source of truth for how many spots are gone, so there
@@ -270,7 +307,13 @@ async function deliverPurchase(paymentId, customerEmail, customerName, products)
   if (customerEmail) {
     jobs.push(
       sendDeliveryEmail(customerEmail, customerName, paymentId, products, amountPaid)
-        .catch(err => console.error("Delivery email error:", err))
+        .then(
+          (sent) => tell(sent ? "sent" : "failed", { order: paymentId, email: customerEmail, note: sent ? "" : "Email is not set up on the server" }),
+          (err) => {
+            console.error("Delivery email error:", err);
+            return tell("failed", { order: paymentId, email: customerEmail, note: err.message });
+          }
+        )
     );
   }
   jobs.push(
@@ -291,7 +334,9 @@ function createTransporter() {
   });
 }
 
-async function sendDeliveryEmail(toEmail, toName, paymentId, products, amountPaid) {
+// `letter` is for a reply from the admin page: { note } takes the place of the
+// usual greeting, and { subject, headers } keep it in the buyer's own thread.
+async function sendDeliveryEmail(toEmail, toName, paymentId, products, amountPaid, letter = {}) {
   const transporter = createTransporter();
   if (!transporter) {
     console.log("SMTP not configured — skipping delivery email");
@@ -380,10 +425,12 @@ async function sendDeliveryEmail(toEmail, toName, paymentId, products, amountPai
         </td></tr>
 
         <tr><td style="padding:38px 32px 0;">
+          ${letter.note ? esc(letter.note).split(/\n{2,}/).map((p) => `
+          <p style="font-family:${FONT};font-size:15px;color:${C.ink};margin:0 0 14px;line-height:1.65;">${p.replace(/\n/g, "<br>")}</p>`).join("") : `
           <h1 style="font-family:${FONT};font-size:27px;font-weight:500;color:${C.ink};margin:0 0 10px;letter-spacing:-0.02em;line-height:1.2;">Your files are ready</h1>
           <p style="font-family:${FONT};font-size:15px;color:${C.inkSoft};margin:0;line-height:1.65;">
-            Hi ${toName || "there"}, thanks for your purchase. ${fileCount > 1 ? "Everything is below, split by part so you only pull what you need." : "Your download is below."}
-          </p>
+            Hi ${esc(toName || "there")}, thanks for your purchase. ${fileCount > 1 ? "Everything is below, split by part so you only pull what you need." : "Your download is below."}
+          </p>`}
         </td></tr>
 
         <tr><td style="padding:30px 32px 0;">
@@ -458,13 +505,15 @@ async function sendDeliveryEmail(toEmail, toName, paymentId, products, amountPai
     ...(ownerCopy && ownerCopy.toLowerCase() !== String(toEmail).toLowerCase()
       ? { bcc: ownerCopy }
       : {}),
-    subject: products.length === 1
+    headers: letter.headers,
+    subject: letter.subject || (products.length === 1
       ? `✅ Your ${products[0].name} is Ready!`
-      : `✅ Your Digital Asset Lab order is ready (${products.length} bundles)`,
+      : `✅ Your Digital Asset Lab order is ready (${products.length} bundles)`),
     html,
   });
 
   console.log(`Delivery email sent to ${toEmail}`);
+  return true;
 }
 
 async function sendOwnerNotificationEmail(customerEmail, customerName, paymentId, products, amountPaid) {
@@ -576,16 +625,8 @@ app.post(
       if (event.event === "payment.captured") {
         const pay = event.payload && event.payload.payment && event.payload.payment.entity;
         if (pay && pay.id) {
-          const notes = pay.notes || {};
-          // Prefer machine-readable keys set at order creation; fall back to
-          // matching the human-readable product name (legacy orders).
-          let items = null;
-          if (notes.products) {
-            const keys = String(notes.products).split(",").filter((k) => PRODUCTS[k]);
-            if (keys.length) items = keys.map((k) => PRODUCTS[k]);
-          }
-          if (!items) items = [productByName(notes.product)];
-          await deliverPurchase(pay.id, pay.email, "", items);
+          const items = productKeys(pay.notes).map((k) => PRODUCTS[k]);
+          if (items.length) await deliverPurchase(pay.id, pay.email, "", items);
         }
       }
 
@@ -627,8 +668,9 @@ const linkPage = (title, message, tone) => `<!doctype html>
 </body></html>`;
 
 // Shared by both verbs: reject a bad token the same way whichever arrives.
-function rejectClaim(res, claim) {
+async function rejectClaim(res, claim) {
   const expired = claim.reason === "expired";
+  if (expired) await tell("expired", { order: claim.paymentId, file: claim.key });
   return res.status(410).type("html").send(linkPage(
     expired ? "This link has expired" : "This link is not valid",
     expired
@@ -679,7 +721,10 @@ app.get("/api/download/:token", async (req, res) => {
   if (!claim.ok) return rejectClaim(res, claim);
 
   const { left } = await r2.peekRedemption(token);
-  if (left <= 0) return res.status(429).type("html").send(limitPage());
+  if (left <= 0) {
+    await tell("limit", { order: claim.paymentId, file: claim.key });
+    return res.status(429).type("html").send(limitPage());
+  }
 
   res.set("Cache-Control", "no-store");
   return res.type("html").send(confirmPage(token, r2.fileByKey(claim.key), left));
@@ -711,6 +756,7 @@ app.post("/api/download/:token", async (req, res) => {
       });
     } catch (err) {
       console.error(`Licence stamp failed for ${claim.key} (${claim.paymentId}):`, err.message);
+      await tell("broken", { order: claim.paymentId, file: claim.key, note: err.message });
       return res.status(503).type("html").send(linkPage(
         "Your copy could not be prepared",
         "Nothing was used up. Try the link again in a minute, or email support@digitalassetlab.in and we will send the file directly.",
@@ -723,6 +769,7 @@ app.post("/api/download/:token", async (req, res) => {
   if (!gate.allowed) return res.status(429).type("html").send(limitPage());
 
   console.log(`Download ${key} for ${claim.paymentId} (use ${gate.used}/${r2.MAX_REDEMPTIONS})`);
+  await tell("download", { order: claim.paymentId, file: claim.key, n: gate.used });
   res.set("Cache-Control", "no-store");
   // 303 so the browser turns the POST into a GET for the R2 URL.
   return res.redirect(303, r2.presign(key));
@@ -780,6 +827,7 @@ app.post("/api/resend", async (req, res) => {
     );
     if (!paid.length) {
       console.log(`Resend: no captured payment for ${email}`);
+      await tell("nobody", { email });
       return res.json(generic);
     }
 
@@ -787,21 +835,18 @@ app.post("/api/resend", async (req, res) => {
     const keys = new Set();
     for (const pay of paid) {
       const notes = pay.notes || {};
-      if (notes.products) {
-        String(notes.products).split(",").filter((k) => PRODUCTS[k]).forEach((k) => keys.add(k));
-      } else if (notes.product) {
-        const match = Object.entries(PRODUCTS).find(([, v]) => v === productByName(notes.product));
-        if (match) keys.add(match[0]);
-      }
+      if (notes.products || notes.product) productKeys(notes).forEach((k) => keys.add(k));
     }
     const items = [...keys].map((k) => PRODUCTS[k]);
     if (!items.length) return res.json(generic);
 
     await sendDeliveryEmail(email, "", paid[0].id, items, paid[0].amount);
     console.log(`Resend: re-sent ${items.length} download link(s) to ${email}`);
+    await tell("asked", { order: paid[0].id, email });
     return res.json(generic);
   } catch (error) {
     console.error("Resend error:", error.message);
+    await tell("failed", { email, note: error.message });
     return res.json(generic);
   }
 });
@@ -988,6 +1033,8 @@ app.get("*", (req, res) => {
 app.sendDeliveryEmail = sendDeliveryEmail;
 app.sendOwnerNotificationEmail = sendOwnerNotificationEmail;
 app.PRODUCTS = PRODUCTS;
+// For the admin page's own function, netlify/functions/desk.cjs.
+Object.assign(app, { createTransporter, fetchPayment, productKeys, COUPONS });
 
 // Only listen when run directly (Hostinger/local). On Netlify the app is
 // imported and wrapped by netlify/functions/api.cjs instead.

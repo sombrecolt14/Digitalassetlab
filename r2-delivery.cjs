@@ -102,7 +102,7 @@ function readToken(token) {
   if (!crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected)))
     return { ok: false, reason: "bad-signature" };
   const [paymentId, key, exp] = Buffer.from(payload, "base64url").toString("utf8").split("|");
-  if (Number(exp) < Math.floor(Date.now() / 1000)) return { ok: false, reason: "expired" };
+  if (Number(exp) < Math.floor(Date.now() / 1000)) return { ok: false, reason: "expired", paymentId, key };
   return { ok: true, paymentId, key, exp: Number(exp) };
 }
 
