@@ -80,3 +80,69 @@
     if (e.key === "Escape") setOpen(false);
   });
 })();
+
+// ── Snow, until the end of 5 January 2027 (IST) ──
+// ponytail: switches itself off after the date; delete this block then.
+// A canvas over the page (under the open menus, z 70), clicks pass through.
+(function () {
+  if (Date.now() >= Date.parse("2027-01-06T00:00:00+05:30")) return;
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var c = document.createElement("canvas");
+  c.setAttribute("aria-hidden", "true");
+  c.style.cssText = "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50";
+  document.body.appendChild(c);
+  var ctx = c.getContext("2d"), flakes = [], w = 0, h = 0;
+
+  // One flake drawn once and reused: white with a soft grey halo. Bright on
+  // the dark bar, heroes and footer; faint on the paper pages.
+  var sprite = document.createElement("canvas");
+  sprite.width = sprite.height = 32;
+  var s = sprite.getContext("2d"), g = s.createRadialGradient(16, 16, 0, 16, 16, 16);
+  g.addColorStop(0, "rgba(255,255,255,1)");
+  g.addColorStop(0.35, "rgba(255,255,255,0.9)");
+  g.addColorStop(0.6, "rgba(150,160,180,0.14)");
+  g.addColorStop(1, "rgba(150,160,180,0)");
+  s.fillStyle = g;
+  s.fillRect(0, 0, 32, 32);
+
+  function flake(anywhere) {
+    var r = 1 + Math.random() * 2.2;
+    return {
+      x: Math.random() * w,
+      y: anywhere ? Math.random() * h : -8,
+      r: r,
+      vy: 14 + r * 9 + Math.random() * 8, // px a second: bigger flakes fall faster
+      phase: Math.random() * 6.28,
+      a: 0.55 + Math.random() * 0.45,
+    };
+  }
+  function size() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = innerWidth;
+    h = innerHeight;
+    c.width = w * dpr;
+    c.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var n = Math.min(110, Math.round((w * h) / 13000)); // about 30 on a phone, 90 on a laptop
+    while (flakes.length < n) flakes.push(flake(true));
+    flakes.length = n;
+  }
+  var last = 0;
+  function tick(t) {
+    var dt = last ? Math.min(0.05, (t - last) / 1000) : 0;
+    last = t;
+    ctx.clearRect(0, 0, w, h);
+    flakes.forEach(function (f, i) {
+      f.y += f.vy * dt;
+      f.phase += dt * 0.7;
+      f.x += Math.sin(f.phase) * 10 * dt;
+      if (f.y > h + 8) flakes[i] = f = flake(false);
+      ctx.globalAlpha = f.a;
+      ctx.drawImage(sprite, f.x - f.r * 1.7, f.y - f.r * 1.7, f.r * 3.4, f.r * 3.4);
+    });
+    requestAnimationFrame(tick);
+  }
+  addEventListener("resize", size);
+  size();
+  requestAnimationFrame(tick);
+})();
