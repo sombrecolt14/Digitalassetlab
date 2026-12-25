@@ -21,7 +21,7 @@ const {
 // how long each redemption's R2 URL lives. The last one matters: a 12 GB
 // download that stalls and resumes must not burn a second redemption, so one
 // click buys a window, not a single byte-stream.
-const LINK_TTL_DAYS = 7;
+const LINK_TTL_DAYS = 14;
 const MAX_REDEMPTIONS = 3;
 const PRESIGN_TTL_SECONDS = 6 * 60 * 60;
 
