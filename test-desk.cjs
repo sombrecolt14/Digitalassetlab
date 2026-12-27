@@ -125,6 +125,8 @@ global.fetch = async (url, opt = {}) => {
   }
   assert.ok(!/undefined|null|NaN|—/.test(plain + letter), "no holes in the text");
   assert.deepEqual([...letter.matchAll(/&stars=(\d)"/g)].map((x) => x[1]).join(""), "12345", "five stars to tap");
+  for (const [, f] of letter.matchAll(/<img src="https?:\/\/[^/"]+([^"]+)"/g)) assert.ok(require("fs").existsSync(require("path").join(__dirname, "site", f)), `the letter's picture ${f} is on the site`);
+  assert.ok(letter.includes("/assets/email/desk.gif") && !/^List-Unsubscribe/m.test(m.raw), "the moving picture, and no bulk-mail header");
   await call({ do: "update", order: "pay_A" });
   assert.ok(!sent.pop().raw.includes("utm_medium"), "a buyer who has the guide is not sold it");
 

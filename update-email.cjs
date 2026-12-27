@@ -1,6 +1,8 @@
 // The one-off letter to people who bought before the dynamic blocks were added
 // (22 Dec 2026): their link to the new blocks, the lighting guide, and a request
 // for a review. Sent one at a time by netlify/functions/desk.cjs.
+// The moving picture is real AutoCAD on a studio photo (buyer-email/make_pictures.py);
+// Gmail does not play video, so it is a GIF.
 //
 //   node update-email.cjs out.html      writes it with a made-up order, sends nothing
 const crypto = require("crypto");
@@ -25,7 +27,7 @@ function updateEmail(paymentId, keys, storeKey, base = "https://digitalassetlab.
 
   const say = {
     hello: `Hello, and thank you for buying the ${what}. We have added a set of dynamic blocks to it. You already own it, so there is nothing to pay.`,
-    blocks: "Drag a grip and a door stretches to fit the opening. Click the arrow and a bed changes from single to king. There are twenty sections, from doors and kitchens to people, plants and cars, in metric and imperial. They open in AutoCAD 2013 or newer, and a PDF inside shows them all without AutoCAD.",
+    blocks: "Drag a grip and a door stretches to fit the opening. Click the arrow and a dining table changes from rectangular to round. There are twenty sections, from doors and kitchens to people, plants and cars, in metric and imperial. They open in AutoCAD 2013 or newer, and a PDF inside shows them all without AutoCAD.",
     link: "The link has no end date, so you can download them whenever it suits you.",
     guide: "A 116-page book on lighting homes in India, for architects and interior designers. It has a chapter for each room, 9 details drawn with sizes in millimetres, and 8 templates to use on your projects.",
     price: "It is ₹1,499 at launch. The list price is ₹1,999.",
@@ -45,7 +47,8 @@ function updateEmail(paymentId, keys, storeKey, base = "https://digitalassetlab.
   const html = emailPage(base, `
         <tr><td style="padding:38px 32px 26px;">
           <h1 style="font-family:${FONT};font-size:27px;font-weight:500;color:${C.ink};margin:0 0 12px;letter-spacing:-0.02em;line-height:1.2;">643 dynamic blocks, added to your ${what}</h1>
-          ${p(say.hello)}
+          ${p(say.hello, "margin-bottom:20px;")}
+          <img src="${base}/assets/email/desk.gif" width="536" alt="AutoCAD on a studio desk: a door is dragged wider, then a rectangular dining table changes to a round one" style="display:block;width:100%;max-width:536px;height:auto;border:0;border-radius:10px;margin:0 0 20px;">
           ${p(say.blocks, "margin-bottom:20px;")}
           ${button(blocks, `Download the blocks (${BLOCKS.gb} GB)`, true)}
           ${p(say.link, "font-size:13px;margin:14px 0 0;")}
@@ -74,7 +77,7 @@ function updateEmail(paymentId, keys, storeKey, base = "https://digitalassetlab.
     say.why, "Digital Asset Lab",
   ].join("\n\n");
 
-  return { subject: `643 new dynamic blocks for your ${what}`, html, text };
+  return { subject: `Your ${what} has 643 new dynamic blocks`, html, text };
 }
 
 module.exports = { updateEmail, reviewCode };

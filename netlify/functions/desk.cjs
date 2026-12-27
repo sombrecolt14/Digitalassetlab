@@ -272,7 +272,7 @@ async function sendUpdate({ order }) {
   if (!p || p.status !== "captured") throw new Refused("Razorpay does not show that order as paid.");
   const letter = updateEmail(p.id, shop.productKeys(p.notes), process.env.STORE_KEY, (process.env.SITE_URL || "https://digitalassetlab.in").replace(/\/$/, ""));
   if (!letter) throw new Refused("That order does not hold the dynamic blocks.");
-  const raw = await post({ ...letter, to: lower(p.email), headers: { "List-Unsubscribe": `<mailto:${own()}?subject=No%20updates>` } });
+  const raw = await post({ ...letter, to: lower(p.email) });
   await keepInStep(raw);
   return { ok: true, to: lower(p.email) };
 }
