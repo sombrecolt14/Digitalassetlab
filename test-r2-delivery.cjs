@@ -32,9 +32,28 @@ const r2 = require("./r2-delivery.cjs");
   assert.equal(r2.readToken(`${payload}.badsignature`).ok, false, "bad signature must be rejected");
   assert.equal(r2.readToken("garbage").ok, false, "malformed must be rejected");
 
-  const expired = r2.makeToken("pay_X", "contracts/Contracts.zip", -1);
-  assert.equal(r2.readToken(expired).reason, "expired", "expired token must be rejected");
-  console.log("ok  token: sign, verify, tamper, expiry");
+  // a link from an old email, whose end date has passed, opens again
+  const old = Buffer.from("pay_X|contracts/Contracts.zip|1760000000").toString("base64url");
+  const sig = require("crypto").createHmac("sha256", process.env.DOWNLOAD_SECRET).update(old).digest("base64url").slice(0, 32);
+  assert.equal(r2.readToken(`${old}.${sig}`).ok, true, "links have no end date");
+  assert.ok(r2.isFile("contracts/Contracts.zip") && !r2.isFile("contracts/Old-Name.zip"), "a file that has moved is told apart");
+  console.log("ok  token: sign, verify, tamper, no end date");
+
+  // ── counting ────────────────────────────────────────────────────────────
+  // Five downloads, where a double click or a restart soon after is the same one.
+  const MIN = 60000, T = Date.UTC(2026, 11, 28);
+  assert.deepEqual(r2.tally(null, T), { used: 0, again: false, left: 5 });
+  assert.deepEqual(r2.tally("2", T), { used: 2, again: false, left: 3 }, "links counted the old way still count");
+  assert.deepEqual(r2.tally(`5 ${T - 14 * MIN}`, T), { used: 5, again: true, left: 1 }, "the last one can be started again");
+  assert.deepEqual(r2.tally(`5 ${T - 16 * MIN}`, T), { used: 5, again: false, left: 0 });
+  const kept = new Map(), id = require.resolve("@netlify/blobs"), realNow = Date.now, had = require.cache[id];
+  require.cache[id] = { id, filename: id, loaded: true, exports: { getStore: () => ({ get: async (k) => kept.get(k), set: async (k, v) => void kept.set(k, v) }) } };
+  let now = realNow(); Date.now = () => now;
+  const tries = [];
+  for (const wait of [0, 1, 5, 20, 1, 20, 20, 20, 1, 20, 1]) { now += wait * MIN; const g = await r2.spendRedemption("t"); tries.push(g.allowed ? `${g.used}${g.again ? " again" : ""}` : "no"); }
+  Date.now = realNow; if (had) require.cache[id] = had; else delete require.cache[id];
+  assert.deepEqual(tries, ["1", "1 again", "1 again", "2", "2 again", "3", "4", "5", "5 again", "no", "no"]);
+  console.log("ok  counting: five downloads, repeats within 15 minutes are free");
 
   // ── catalog ─────────────────────────────────────────────────────────────
   // Every product opens with exactly one START HERE, and the bundle carries
@@ -160,11 +179,12 @@ const r2 = require("./r2-delivery.cjs");
   console.log(`ok  route: guide stamped and handed over in ${Date.now() - t0} ms`);
   await fetch(r2.presign("licensed/pay_TEST123/Interior-Lighting-Guide.pdf", 60, "DELETE"), { method: "DELETE" });
 
-  const dead = await at(`/api/download/${r2.makeToken("pay_X", "contracts/Contracts.zip", -1)}`);
-  assert.equal(dead.status, 410, "expired token should 410");
+  const moved = await at(`/api/download/${r2.makeToken("pay_X", "contracts/Old-Name.zip")}`);
+  assert.equal(moved.status, 410, "a file that has moved should 410");
+  assert.ok((await moved.text()).includes("/new\""), "and offer new links in one click");
   const forged = await at(`/api/download/abc.def`);
   assert.equal(forged.status, 410, "garbage token should 410");
-  console.log("ok  route: expired and forged tokens refused");
+  console.log("ok  route: moved files and forged tokens refused");
 
   server.close();
   console.log("\nall checks passed");

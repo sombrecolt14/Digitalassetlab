@@ -334,6 +334,45 @@ function createTransporter() {
   });
 }
 
+// The page every email to a buyer sits in: the mark on top, the site at the foot.
+const emailPage = (base, rows) => `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body style="margin:0;padding:0;background:${C.paper};">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${C.paper};">
+    <tr><td align="center" style="padding:36px 14px;">
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background:${C.surface};border:1px solid ${C.line};border-radius:14px;">
+
+        <!-- Header -->
+        <tr><td style="padding:22px 32px;border-bottom:1px solid ${C.line};">
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+            <td width="30" style="padding-right:11px;">
+              <img src="${base}/assets/mark.png" width="30" height="30" alt="Digital Asset Lab"
+                   style="display:block;width:30px;height:30px;border:0;">
+            </td>
+            <td style="font-family:${FONT};font-size:16px;font-weight:500;color:${C.ink};letter-spacing:-0.01em;">Digital Asset Lab</td>
+          </tr></table>
+        </td></tr>
+
+${rows.trim()}
+
+        <tr><td style="padding:18px 32px;border-top:1px solid ${C.line};">
+          <p style="font-family:${FONT};color:${C.inkSoft};font-size:11px;margin:0;">
+            &copy; ${new Date().getFullYear()} Digital Asset Lab &middot; digitalassetlab.in
+          </p>
+        </td></tr>
+
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>
+`.trim();
+
 // `letter` is for a reply from the admin page: { note } takes the place of the
 // usual greeting, and { subject, headers } keep it in the buyer's own thread.
 async function sendDeliveryEmail(toEmail, toName, paymentId, products, amountPaid, letter = {}) {
@@ -401,29 +440,7 @@ async function sendDeliveryEmail(toEmail, toName, paymentId, products, amountPai
       </div>`;
   }).join("");
 
-  const html = `
-<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-</head>
-<body style="margin:0;padding:0;background:${C.paper};">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${C.paper};">
-    <tr><td align="center" style="padding:36px 14px;">
-      <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background:${C.surface};border:1px solid ${C.line};border-radius:14px;">
-
-        <!-- Header -->
-        <tr><td style="padding:22px 32px;border-bottom:1px solid ${C.line};">
-          <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-            <td width="30" style="padding-right:11px;">
-              <img src="${base}/assets/mark.png" width="30" height="30" alt="Digital Asset Lab"
-                   style="display:block;width:30px;height:30px;border:0;">
-            </td>
-            <td style="font-family:${FONT};font-size:16px;font-weight:500;color:${C.ink};letter-spacing:-0.01em;">Digital Asset Lab</td>
-          </tr></table>
-        </td></tr>
-
+  const html = emailPage(base, `
         <tr><td style="padding:38px 32px 0;">
           ${letter.note ? esc(letter.note).split(/\n{2,}/).map((p) => `
           <p style="font-family:${FONT};font-size:15px;color:${C.ink};margin:0 0 14px;line-height:1.65;">${p.replace(/\n/g, "<br>")}</p>`).join("") : `
@@ -440,10 +457,8 @@ async function sendDeliveryEmail(toEmail, toName, paymentId, products, amountPai
         ${r2.configured() ? `
         <tr><td style="padding:2px 32px 30px;">
           <p style="font-family:${FONT};color:${C.inkSoft};font-size:13px;line-height:1.7;margin:0;">
-            These links work for ${r2.LINK_TTL_DAYS} days and can be used ${r2.MAX_REDEMPTIONS} times each. A download that stops
-            partway can be resumed for six hours without using another.
-            <a href="${base}/contact.html#resend-form" style="color:${C.clay};text-decoration:none;border-bottom:1px solid ${C.line};">Request a fresh set</a>
-            any time. Your purchase never expires.
+            These links have no end date. Each one is good for ${r2.MAX_REDEMPTIONS} downloads, and after that the page it
+            opens can email you new links. If a download stops partway, you can carry on with it for 24 hours.
           </p>
         </td></tr>` : ""}
 
@@ -483,18 +498,7 @@ async function sendDeliveryEmail(toEmail, toName, paymentId, products, amountPai
           </p>
         </td></tr>
 
-        <tr><td style="padding:18px 32px;border-top:1px solid ${C.line};">
-          <p style="font-family:${FONT};color:${C.inkSoft};font-size:11px;margin:0;">
-            &copy; ${new Date().getFullYear()} Digital Asset Lab &middot; digitalassetlab.in
-          </p>
-        </td></tr>
-
-      </table>
-    </td></tr>
-  </table>
-</body>
-</html>
-  `.trim();
+`);
 
   // Copy every delivery to ourselves. It is the only way to see what a buyer
   // actually received, and it doubles as proof the message left the server.
@@ -647,51 +651,48 @@ app.get("/health", (req, res) => {
 
 // ── redeem a download link ────────────────────────────────────────────────
 // Buyers only ever see this URL, never an R2 one. The token carries the
-// payment id, the object key and an expiry, all signed, so there is nothing to
-// look up and no way to edit it into a product they did not buy.
+// payment id and the object key, signed, so there is nothing to look up and no
+// way to edit it into a product they did not buy.
 //
-// A redemption buys a six-hour window at R2, not a single byte-stream, so a
-// stalled 12 GB download can resume without spending another of the three.
-const linkPage = (title, message, tone) => `<!doctype html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${title} — Digital Asset Lab</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600&display=swap" rel="stylesheet"></head>
-<body style="margin:0;font-family:${FONT};background:${C.paper};">
-  <div style="max-width:520px;margin:12vh auto;background:${C.surface};border:1px solid ${C.line};border-radius:14px;padding:40px 32px;text-align:center;">
-    <div style="font-size:40px;margin-bottom:12px;">${tone}</div>
+// A redemption buys a day at R2, not a single byte-stream, so a stalled 12 GB
+// download can resume without spending another. When a link is used up, its page
+// has one button that emails the buyer new ones (/new below).
+const linkPage = (title, message, { token, button, foot = "" } = {}) => {
+  const look = `display:inline-block;background:${C.clay};color:#ffffff;font-family:${FONT};font-weight:500;font-size:15px;padding:13px 28px;border-radius:10px;border:0;text-decoration:none;cursor:pointer;`;
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>${title} | Digital Asset Lab</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600&display=swap" rel="stylesheet"></head>
+<body style="margin:0;padding:0 16px;font-family:${FONT};background:${C.paper};">
+  <div style="max-width:456px;margin:12vh auto;background:${C.surface};border:1px solid ${C.line};border-radius:14px;padding:40px 32px;text-align:center;">
     <h1 style="font-size:22px;margin:0 0 12px;color:${C.ink};font-weight:600;">${title}</h1>
-    <p style="color:${C.inkSoft};line-height:1.6;margin:0 0 24px;">${message}</p>
-    <a href="/contact.html#resend-form" style="display:inline-block;background:${C.clay};color:#ffffff;font-weight:500;font-size:15px;padding:13px 28px;border-radius:10px;text-decoration:none;">
-      Send me fresh links
-    </a>
-    <p style="color:${C.inkSoft};font-size:13px;margin:20px 0 0;">Enter the email you paid with and we will send a new set.</p>
+    <p style="color:${C.inkSoft};line-height:1.6;margin:0;">${message}</p>
+    ${button ? `<div style="margin:24px 0 0;">${token
+      ? `<form method="POST" action="/api/download/${token}/new"><button type="submit" style="${look}">${button}</button></form>`
+      : `<a href="/contact.html#resend-form" style="${look}">${button}</a>`}</div>` : ""}
+    ${foot ? `<p style="color:${C.inkSoft};font-size:13px;line-height:1.6;margin:20px 0 0;">${foot}</p>` : ""}
   </div>
 </body></html>`;
+};
+const support = `<a href="mailto:support@digitalassetlab.in" style="color:${C.clay};">support@digitalassetlab.in</a>`;
 
-// Shared by both verbs: reject a bad token the same way whichever arrives.
-async function rejectClaim(res, claim) {
-  const expired = claim.reason === "expired";
-  if (expired) await tell("expired", { order: claim.paymentId, file: claim.key });
-  return res.status(410).type("html").send(linkPage(
-    expired ? "This link has expired" : "This link is not valid",
-    expired
-      ? `Download links last ${r2.LINK_TTL_DAYS} days. Yours has run out, but your purchase has not — request a fresh set below.`
-      : "That link could not be verified. It may have been copied incompletely from the email.",
-    expired ? "⏳" : "🔒"
-  ));
-}
+// Shared by every verb: reject a bad token the same way whichever arrives.
+const rejectClaim = (res) => res.status(410).type("html").send(linkPage(
+  "This link did not open",
+  "It may have been cut short when it was copied from the email. Try the button in the email again, or get new links.",
+  { button: "Get new links", foot: "Enter the email you paid with on the next page." }
+));
 
-const limitPage = () => linkPage(
-  "Download limit reached",
-  `Each link can be used ${r2.MAX_REDEMPTIONS} times. You still own this product — request a fresh set of links below and the count starts again.`,
-  "🔁"
-);
+const newLinks = (token) => ({ token, button: "Email me new links", foot: "They go to the email address you paid with." });
+const limitPage = (token) => linkPage("This link has been used up", `It has been used for ${r2.MAX_REDEMPTIONS} downloads. The files are still yours, so take a new set of links.`, newLinks(token));
+const movedPage = (token) => linkPage("This file has moved", "We have reorganised the files since this email was sent. New links will take you to them.", newLinks(token));
 
 const confirmPage = (token, file, left) => `<!doctype html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Download ${file.label} — Digital Asset Lab</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600&display=swap" rel="stylesheet"></head>
-<body style="margin:0;font-family:${FONT};background:${C.paper};">
-  <div style="max-width:520px;margin:10vh auto;background:${C.surface};border:1px solid ${C.line};border-radius:14px;padding:40px 32px;text-align:center;">
+<title>Download ${file.label} | Digital Asset Lab</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600&display=swap" rel="stylesheet"></head>
+<body style="margin:0;padding:0 16px;font-family:${FONT};background:${C.paper};">
+  <div style="max-width:456px;margin:12vh auto;background:${C.surface};border:1px solid ${C.line};border-radius:14px;padding:40px 32px;text-align:center;">
     <p style="color:${C.inkSoft};font-size:12px;letter-spacing:1.5px;font-weight:600;margin:0 0 8px;">DIGITAL ASSET LAB</p>
     <h1 style="font-size:24px;margin:0 0 6px;color:${C.ink};font-weight:600;">${file.label}</h1>
     <p style="color:${C.inkSoft};margin:0 0 28px;">${file.gb >= 0.1 ? file.gb + " GB &middot; " : ""}${file.key.endsWith(".pdf") ? "PDF" : "ZIP archive"}</p>
@@ -701,12 +702,8 @@ const confirmPage = (token, file, left) => `<!doctype html>
       </button>
     </form>
     <p style="color:${C.inkSoft};font-size:13px;line-height:1.6;margin:24px 0 0;">
-      <b>${left} of ${r2.MAX_REDEMPTIONS}</b> downloads remaining on this link.<br>
-      Once started you have six hours to finish it — a download that stops
-      partway can be resumed without using another.
-    </p>
-    <p style="color:${C.inkSoft};font-size:12px;margin:16px 0 0;">
-      Out of downloads? <a href="/contact.html#resend-form" style="color:${C.clay};">Request a fresh set</a> &mdash; your purchase never expires.
+      If it stops partway, you can carry on with it for the next 24 hours.${left <= 2 ? `<br>
+      This link has ${left === 1 ? "one download" : `${left} downloads`} left. After that, this page can email you new links.` : ""}
     </p>
   </div>
 </body></html>`;
@@ -718,12 +715,13 @@ const confirmPage = (token, file, left) => `<!doctype html>
 app.get("/api/download/:token", async (req, res) => {
   const token = req.params.token;
   const claim = r2.readToken(token);
-  if (!claim.ok) return rejectClaim(res, claim);
+  if (!claim.ok) return rejectClaim(res);
+  if (!r2.isFile(claim.key)) return res.status(410).type("html").send(movedPage(token));
 
   const { left } = await r2.peekRedemption(token);
   if (left <= 0) {
     await tell("limit", { order: claim.paymentId, file: claim.key });
-    return res.status(429).type("html").send(limitPage());
+    return res.status(429).type("html").send(limitPage(token));
   }
 
   res.set("Cache-Control", "no-store");
@@ -733,19 +731,19 @@ app.get("/api/download/:token", async (req, res) => {
 app.post("/api/download/:token", async (req, res) => {
   const token = req.params.token;
   const claim = r2.readToken(token);
-  if (!claim.ok) return rejectClaim(res, claim);
+  if (!claim.ok) return rejectClaim(res);
+  if (!r2.isFile(claim.key)) return res.status(410).type("html").send(movedPage(token));
 
   if (!r2.configured()) return res.status(503).type("html").send(linkPage(
     "Downloads are being set up",
-    "Your purchase is safe. Email support@digitalassetlab.in and we will send your files directly.",
-    "🛠"
+    `Your purchase is safe. Write to ${support} and we will send your files directly.`
   ));
 
   // A stamped file is built before a download is spent, so a failure costs
   // the buyer nothing and they can simply try again.
   let key = claim.key;
   if (r2.fileByKey(key).stamp) {
-    if ((await r2.peekRedemption(token)).left <= 0) return res.status(429).type("html").send(limitPage());
+    if ((await r2.peekRedemption(token)).left <= 0) return res.status(429).type("html").send(limitPage(token));
     try {
       // No payment record (Razorpay down) still stamps the order id.
       const pay = (await fetchPayment(claim.paymentId)) || {};
@@ -759,17 +757,16 @@ app.post("/api/download/:token", async (req, res) => {
       await tell("broken", { order: claim.paymentId, file: claim.key, note: err.message });
       return res.status(503).type("html").send(linkPage(
         "Your copy could not be prepared",
-        "Nothing was used up. Try the link again in a minute, or email support@digitalassetlab.in and we will send the file directly.",
-        "🛠"
+        `Try the link again in a minute, or write to ${support} and we will send the file directly.`
       ));
     }
   }
 
   const gate = await r2.spendRedemption(token);
-  if (!gate.allowed) return res.status(429).type("html").send(limitPage());
+  if (!gate.allowed) return res.status(429).type("html").send(limitPage(token));
 
   console.log(`Download ${key} for ${claim.paymentId} (use ${gate.used}/${r2.MAX_REDEMPTIONS})`);
-  await tell("download", { order: claim.paymentId, file: claim.key, n: gate.used });
+  if (!gate.again) await tell("download", { order: claim.paymentId, file: claim.key, n: gate.used });
   res.set("Cache-Control", "no-store");
   // 303 so the browser turns the POST into a GET for the R2 URL.
   return res.redirect(303, r2.presign(key));
@@ -797,6 +794,43 @@ function resendAllowed(email) {
   return true;
 }
 
+// Sends new links for everything this address has bought. False when it never bought.
+async function resendTo(email) {
+  const auth = Buffer.from(`${RAZORPAY_KEY_ID}:${RAZORPAY_KEY_SECRET}`).toString("base64");
+  // Page through every payment: the first 100 alone would miss early buyers.
+  // ponytail: capped at 2,000 payments (20 calls); move to a stored order list past that.
+  const all = [];
+  for (let skip = 0; skip < 2000; skip += 100) {
+    const r = await fetch(`https://api.razorpay.com/v1/payments?count=100&skip=${skip}`, {
+      headers: { Authorization: `Basic ${auth}` },
+    });
+    const items = (await r.json()).items || [];
+    all.push(...items);
+    if (items.length < 100) break;
+  }
+  const paid = all.filter(
+    (p) => p.status === "captured" && String(p.email || "").toLowerCase() === email
+  );
+
+  // Everything they have ever bought, de-duplicated, newest payment id first.
+  const keys = new Set();
+  for (const pay of paid) {
+    const notes = pay.notes || {};
+    if (notes.products || notes.product) productKeys(notes).forEach((k) => keys.add(k));
+  }
+  const items = [...keys].map((k) => PRODUCTS[k]);
+  if (!items.length) {
+    console.log(`Resend: nothing bought by ${email}`);
+    if (!paid.length) await tell("nobody", { email });
+    return false;
+  }
+
+  await sendDeliveryEmail(email, "", paid[0].id, items, paid[0].amount);
+  console.log(`Resend: re-sent ${items.length} download link(s) to ${email}`);
+  await tell("asked", { order: paid[0].id, email });
+  return true;
+}
+
 app.post("/api/resend", async (req, res) => {
   const email = String((req.body && req.body.email) || "").trim().toLowerCase();
   const generic = { ok: true, message: "If that email has an order, the download links are on their way." };
@@ -810,45 +844,34 @@ app.post("/api/resend", async (req, res) => {
   if (!RAZORPAY_KEY_ID || !RAZORPAY_KEY_SECRET) return res.json(generic);
 
   try {
-    const auth = Buffer.from(`${RAZORPAY_KEY_ID}:${RAZORPAY_KEY_SECRET}`).toString("base64");
-    // Page through every payment: the first 100 alone would miss early buyers.
-    // ponytail: capped at 2,000 payments (20 calls); move to a stored order list past that.
-    const all = [];
-    for (let skip = 0; skip < 2000; skip += 100) {
-      const r = await fetch(`https://api.razorpay.com/v1/payments?count=100&skip=${skip}`, {
-        headers: { Authorization: `Basic ${auth}` },
-      });
-      const items = (await r.json()).items || [];
-      all.push(...items);
-      if (items.length < 100) break;
-    }
-    const paid = all.filter(
-      (p) => p.status === "captured" && String(p.email || "").toLowerCase() === email
-    );
-    if (!paid.length) {
-      console.log(`Resend: no captured payment for ${email}`);
-      await tell("nobody", { email });
-      return res.json(generic);
-    }
-
-    // Everything they have ever bought, de-duplicated, newest payment id first.
-    const keys = new Set();
-    for (const pay of paid) {
-      const notes = pay.notes || {};
-      if (notes.products || notes.product) productKeys(notes).forEach((k) => keys.add(k));
-    }
-    const items = [...keys].map((k) => PRODUCTS[k]);
-    if (!items.length) return res.json(generic);
-
-    await sendDeliveryEmail(email, "", paid[0].id, items, paid[0].amount);
-    console.log(`Resend: re-sent ${items.length} download link(s) to ${email}`);
-    await tell("asked", { order: paid[0].id, email });
-    return res.json(generic);
+    await resendTo(email);
   } catch (error) {
     console.error("Resend error:", error.message);
     await tell("failed", { email, note: error.message });
-    return res.json(generic);
   }
+  return res.json(generic);
+});
+
+// The button on a used-up link. The signed link already says whose order it is, so
+// there is nothing to type, and the email still goes only to the address that paid.
+// A POST, so that a mail scanner opening the link never sends anything.
+app.post("/api/download/:token/new", async (req, res) => {
+  const claim = r2.readToken(req.params.token);
+  if (!claim.ok) return rejectClaim(res);
+  const sorry = (status, message) => res.status(status).type("html").send(linkPage("No email was sent", message));
+  let email = "";
+  try {
+    const pay = await fetchPayment(claim.paymentId);
+    email = String((pay && pay.email) || "").toLowerCase();
+    if (!email) throw new Error("The payment could not be read.");
+    if (!resendAllowed(email)) return sorry(429, `We have already sent new links a few times in the last hour. Look in your spam and promotions folders, or write to ${support}.`);
+    if (!(await resendTo(email))) return sorry(410, `We could not find a paid order for this link. Write to ${support} and we will look into it.`);
+  } catch (error) {
+    console.error("New links error:", error.message);
+    await tell("failed", { order: claim.paymentId, email, note: error.message });
+    return sorry(503, `Something went wrong on our side. Try again in a minute, or write to ${support} and we will send your links.`);
+  }
+  return res.type("html").send(linkPage("New links are on their way", "Look in the inbox of the email you paid with. If they are not there in five minutes, check the spam and promotions folders."));
 });
 
 // Live launch state for the announce bars and the checkout.
@@ -1046,5 +1069,7 @@ if (require.main === module) {
 }
 
 module.exports = app;
+// For the one-off letters in update-email.cjs.
+module.exports.mail = { C, FONT, esc, emailPage };
 // Money rules, exposed for test-pricing.cjs.
 module.exports.__pricing = { PRODUCTS, totalAmount, couponRule, discountFor, LAUNCH_TOTAL, resolveProducts };

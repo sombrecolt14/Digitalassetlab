@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Write a review | Digital Asset Lab</title>
+<meta name="description" content="For Digital Asset Lab buyers: tell us how the files worked for you.">
+<meta name="robots" content="noindex">
+<!-- The link holds the buyer's own code, so no analytics here and no address passed on. -->
+<meta name="referrer" content="no-referrer">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/dal.css">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<style>
+  :root{
+    /* Icon: Tabler (MIT) star, filled. */
+    --i-star:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.243 7.34l-6.38 .925l-.113 .023a1 1 0 0 0 -.44 1.684l4.622 4.499l-1.09 6.355l-.013 .11a1 1 0 0 0 1.464 .944l5.706 -3l5.693 3l.1 .046a1 1 0 0 0 1.352 -1.1l-1.091 -6.355l4.624 -4.5l.078 -.085a1 1 0 0 0 -.633 -1.62l-6.38 -.926l-2.852 -5.78a1 1 0 0 0 -1.794 0l-2.853 5.78z'/%3E%3C/svg%3E");
+  }
+  main.wr{ max-width:40rem; padding-block:clamp(2.4rem, 7vh, 4.5rem) clamp(3.5rem, 9vh, 6rem); }
+  .wr h1{ font-size:clamp(2.1rem, 5vw, 3rem); font-weight:740; letter-spacing:-0.03em; line-height:1.05; }
+  .wr .lede{ margin-top:.9rem; color:var(--ink-soft); font-size:1.05rem; line-height:1.6; max-width:34rem; text-wrap:pretty; }
+  .wr form{ margin-top:2.2rem; display:grid; gap:1.8rem; }
+  .wr fieldset{ border:0; min-width:0; }
+  .wr legend, .wr label.q{ display:block; font-weight:680; font-size:1rem; margin-bottom:.6rem; padding:0; }
+  .wr .help{ color:var(--ink-soft); font-size:.92rem; margin:-.35rem 0 .6rem; }
+  .wr input[type=text], .wr textarea{
+    width:100%; background:var(--surface); color:var(--ink);
+    border:1.5px solid oklch(66% 0.008 250); border-radius:var(--radius); padding:.8rem 1rem; line-height:1.55;
+  }
+  .wr textarea{ min-height:10rem; resize:vertical; }
+  .wr input[type=text]:focus-visible, .wr textarea:focus-visible{ outline:2px solid var(--clay); outline-offset:1px; border-color:transparent; }
+  .wr .pick{ display:grid; gap:.5rem; }
+  .wr .pick label{ display:flex; align-items:center; gap:.7rem; min-height:3rem; padding:.6rem 1rem; background:var(--surface); border:1.5px solid var(--line); border-radius:var(--radius); cursor:pointer; }
+  .wr .pick label:has(:checked){ border-color:var(--ink); }
+  .wr .pick input{ accent-color:var(--clay); width:1.1rem; height:1.1rem; }
+  .wr .pick label:has(:focus-visible){ outline:2px solid var(--clay); outline-offset:2px; }
+  /* Five radio buttons drawn as stars: works with a mouse, a finger, arrow keys and a screen reader. */
+  .wr .stars{ display:flex; align-items:center; gap:.15rem; }
+  .wr .stars label{ position:relative; width:2.9rem; height:2.9rem; display:grid; place-items:center; cursor:pointer; border-radius:10px; }
+  .wr .stars input{ position:absolute; inset:0; opacity:0; cursor:pointer; }
+  .wr .stars i{ width:2.1rem; height:2.1rem; background:oklch(80% 0.006 250); -webkit-mask:var(--i-star) center/contain no-repeat; mask:var(--i-star) center/contain no-repeat; transition:background .15s, transform .15s var(--eo); }
+  .wr .stars label:active i{ transform:scale(.9); }
+  .wr .stars:has(:checked) label i{ background:var(--clay); }
+  .wr .stars label:has(:checked) ~ label i{ background:oklch(80% 0.006 250); }
+  @media (hover:hover){
+    .wr .stars:hover label i{ background:var(--clay); }
+    .wr .stars label:hover ~ label i{ background:oklch(80% 0.006 250); }
+  }
+  .wr .stars label:has(:focus-visible){ outline:2px solid var(--clay); }
+  .wr .stars output{ margin-left:.7rem; color:var(--ink-soft); font-size:.95rem; }
+  .wr .err{ color:#a4232a; font-size:.92rem; font-weight:600; margin-top:.5rem; }
+  .wr .err:empty{ display:none; }
+  .wr .send{ display:grid; gap:1rem; justify-items:start; }
+  .wr .send p{ color:var(--ink-soft); font-size:.92rem; line-height:1.6; }
+  .wr .btn:disabled{ opacity:.6; cursor:wait; }
+  .wr .done .btn{ margin-top:1.6rem; }
+  #thanks:focus{ outline:none; }
+  @media (max-width:480px){ .wr .stars output{ display:none; } }
+  @media (prefers-reduced-motion: reduce){ .wr .stars i{ transition:none; } }
+</style>
+<link rel="stylesheet" href="/header.css">
+</head>
+<body>
+<header class="tb">
+  <div class="tb-bar">
+    <a class="tb-mark" href="/"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M31 98 V22 H69 A20 20 0 0 1 89 42 V98 H73.5 V54 A13.5 13.5 0 0 0 46.5 54 V98 Z" fill="currentColor"/></svg>Digital Asset Lab</a>
+    <nav class="tb-nav" id="tb-nav" aria-label="Main">
+      <a class="tb-new-m" href="/interior-lighting-guide.html">New launch: Interior Lighting Guide</a>
+      <div class="tb-item">
+        <button class="tb-trigger" type="button" aria-expanded="false" aria-controls="tb-products">Products</button>
+        <div class="tb-panel tb-products" id="tb-products">
+          <a class="tb-feature" href="/architecture-bundle.html"><img src="/assets/thumbs/bundle-wide.webp" alt="" width="640" height="480" loading="lazy"><span class="t"><b>The Architecture Bundle</b><span class="d">All three libraries: presentation, drafting and contracts.</span><span class="p">₹2,399<s>₹3,697</s></span></span></a>
+          <div class="tb-list">
+            <p class="tb-head">On their own</p>
+            <a href="/presentation-library.html"><img src="/assets/thumbs/presentation.webp" alt="" width="400" height="400" loading="lazy"><span><b>Presentation Library</b><small>Mood boards, styles and materials</small></span><em>₹1,299</em></a>
+            <a href="/drafting-library.html"><img src="/assets/thumbs/drafting.webp" alt="" width="400" height="400" loading="lazy"><span><b>Drafting Library</b><small>CAD blocks, SketchUp models, textures</small></span><em>₹1,499</em></a>
+            <a href="/contracts-billing.html"><img src="/assets/thumbs/contracts.webp" alt="" width="400" height="400" loading="lazy"><span><b>Contracts</b><small>11 contract templates, 155 pages</small></span><em>₹899</em></a>
+            <p class="tb-head">Book</p>
+            <a href="/interior-lighting-guide.html"><img src="/assets/thumbs/lighting.webp" alt="" width="400" height="400" loading="lazy"><span><b>Interior Lighting Guide</b><small>116-page book on lighting homes</small></span><em>₹1,499</em></a>
+          </div>
+          <a class="tb-all" href="/products.html">All products <span>Compare all five</span></a>
+        </div>
+      </div>
+      <div class="tb-item tb-tools">
+        <button class="tb-trigger" type="button" aria-expanded="false" aria-controls="tb-tools">Studio tools</button>
+        <div class="tb-panel tb-tools-panel" id="tb-tools">
+          <div class="tb-list">
+            <a href="/budget-planner.html"><span><b>Budget Planner</b><small>Room-by-room budgets and a client report</small></span><em>Coming soon</em></a>
+            <a href="/invoice-generator.html"><span><b>Invoice Generator</b><small>GST invoices for design fees</small></span><em>Coming soon</em></a>
+            <a href="/site-tracker.html"><span><b>Site Tracker</b><small>Site visits, snags and visit reports</small></span><em>Coming soon</em></a>
+          </div>
+          <a class="tb-all" href="/studio-tools.html">All studio tools <span>Join the list</span></a>
+        </div>
+        <a class="tb-phone-row" href="/studio-tools.html">Studio tools<small>Coming soon</small></a>
+      </div>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+    </nav>
+    <a class="tb-new" href="/interior-lighting-guide.html" aria-label="New launch: Interior Lighting Guide">New launch</a>
+    <a class="tb-cart" href="/checkout.html" aria-label="View cart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1.2 11a2 2 0 0 1-2 1.8H9.2a2 2 0 0 1-2-1.8L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></a>
+    <button class="tb-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="tb-nav"><span></span></button>
+  </div>
+</header>
+
+<main class="wrap wr">
+  <div id="wait"><h1>Write a review</h1><p class="lede">Opening your review link.</p></div>
+
+  <div id="bad" hidden>
+    <h1>This review link did not open</h1>
+    <p class="lede" id="bad-why"></p>
+    <p class="lede">If it still does not open, write to <a href="mailto:support@digitalassetlab.in" style="text-decoration:underline; text-underline-offset:3px">support@digitalassetlab.in</a> and we will send you a new one.</p>
+  </div>
+
+  <div id="write" hidden>
+    <h1 id="title">Write a review</h1>
+    <p class="lede">Tell other architects and designers how the files worked for you. A few lines is plenty.</p>
+    <form id="form" novalidate>
+      <fieldset id="which" hidden><legend>Which one are you reviewing?</legend><div class="pick" id="pick"></div><p class="err" id="e-product" role="alert"></p></fieldset>
+      <fieldset>
+        <legend>Your rating</legend>
+        <div class="stars" id="stars">
+          <label><input type="radio" name="stars" value="1" aria-label="1 star, poor"><i></i></label>
+          <label><input type="radio" name="stars" value="2" aria-label="2 stars, below what I expected"><i></i></label>
+          <label><input type="radio" name="stars" value="3" aria-label="3 stars, all right"><i></i></label>
+          <label><input type="radio" name="stars" value="4" aria-label="4 stars, good"><i></i></label>
+          <label><input type="radio" name="stars" value="5" aria-label="5 stars, very good"><i></i></label>
+          <output id="said"></output>
+        </div>
+        <p class="err" id="e-stars" role="alert"></p>
+      </fieldset>
+      <div>
+        <label class="q" for="text">Your review</label>
+        <p class="help" id="text-help">What have you used so far? What was useful, and what was missing?</p>
+        <textarea id="text" name="text" maxlength="2000" aria-describedby="text-help e-text"></textarea>
+        <p class="err" id="e-text" role="alert"></p>
+      </div>
+      <div>
+        <label class="q" for="name">Your name</label>
+        <p class="help" id="name-help">As you want it shown. A first name is fine.</p>
+        <input type="text" id="name" name="name" maxlength="60" autocomplete="name" aria-describedby="name-help e-name">
+        <p class="err" id="e-name" role="alert"></p>
+      </div>
+      <div class="send">
+        <p>Your name, rating and review may appear on this website. Your email address will not.</p>
+        <button class="btn" id="go" type="submit">Send review</button>
+        <p class="err" id="e-send" role="alert"></p>
+      </div>
+    </form>
+  </div>
+
+  <div id="done" class="done" hidden>
+    <h1 id="thanks" tabindex="-1">Thank you</h1>
+    <p class="lede" id="done-text"></p>
+    <button class="btn" id="again" type="button" hidden></button>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="wordmark" href="/"><svg class="mark" viewBox="0 0 120 120" aria-hidden="true"><path d="M31 98 V22 H69 A20 20 0 0 1 89 42 V98 H73.5 V54 A13.5 13.5 0 0 0 46.5 54 V98 Z" fill="currentColor"/></svg>Digital Asset Lab</a>
+        <p style="margin-top:1rem; max-width:30ch;">Ready-to-use design assets for architects and interior designers in India and beyond.</p>
+      </div>
+      <div>
+        <h4>Products</h4>
+        <ul>
+          <li><a href="/architecture-bundle.html">The Architecture Bundle</a></li>
+          <li><a href="/presentation-library.html">Presentation Library</a></li>
+          <li><a href="/drafting-library.html">Drafting Library</a></li>
+          <li><a href="/contracts-billing.html">Contracts</a></li>
+          <li><a href="/interior-lighting-guide.html">Interior Lighting Guide</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Support</h4>
+        <ul><li><a href="/contact.html">Contact</a></li><li><a href="/shipping.html">Delivery</a></li><li><a href="/#faq">FAQ</a></li></ul>
+      </div>
+      <div>
+        <h4>Legal</h4>
+        <ul><li><a href="/privacy.html">Privacy policy</a></li><li><a href="/terms.html">Terms of service</a></li><li><a href="/refund-policy.html">Refund policy</a></li><li><a href="/licence.html">Licence terms</a></li></ul>
+      </div>
+    </div>
+    <div class="foot-note">
+      <span>© 2026 Digital Asset Lab. All rights reserved.</span>
+      <a href="https://www.instagram.com/digitalasset.lab/" rel="noopener">Instagram · @digitalasset.lab</a>
+      <span>Made in India</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var API = "https://app.digitalassetlab.in/api/store/review";
+    var WORDS = ["", "Poor", "Below what I expected", "All right", "Good", "Very good"];
+    var $ = function (id) { return document.getElementById(id); };
+    var q = new URLSearchParams(location.search), code = q.get("code") || "";
+    var form = $("form"), products = [], sent = {};
+
+    function show(id) { ["wait", "bad", "write", "done"].forEach(function (x) { $(x).hidden = x !== id; }); }
+    function bad(why) { $("bad-why").textContent = why; show("bad"); }
+    var the = function (p) { return "the " + p.name.replace(/^The /, ""); };
+    var left = function () { return products.filter(function (p) { return !sent[p.id]; }); };
+
+    function open() {
+      var list = left(), one = list.length === 1;
+      $("which").hidden = one;
+      $("title").textContent = one ? "Review " + the(list[0]) : "Write a review";
+      $("pick").replaceChildren.apply($("pick"), list.map(function (p) {
+        var l = document.createElement("label"), i = document.createElement("input");
+        i.type = "radio"; i.name = "product"; i.value = p.id; i.checked = one;
+        l.append(i, p.name);
+        return l;
+      }));
+      show("write");
+    }
+
+    if (!code) bad("Please open the review link from our email. It tells us which product you bought.");
+    else fetch(API + "?code=" + encodeURIComponent(code))
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (x) {
+        if (!x.ok || !x.d.products.length) return bad(x.d.error || "Copy the whole link from the email and try again.");
+        products = x.d.products;
+        form.elements.name.value = x.d.name || "";
+        open();
+        // From a star in the email: the product and the rating are already chosen, so go to the words.
+        var pick = function (name, v) { return Array.prototype.find.call(form.querySelectorAll("[name=" + name + "]"), function (i) { return i.value === v; }); };
+        var product = pick("product", q.get("for")), star = pick("stars", q.get("stars"));
+        if (product) product.checked = true;
+        if (star) { star.checked = true; $("said").textContent = WORDS[star.value]; form.elements.text.focus(); }
+      })
+      .catch(function () { bad("We could not reach the server. Check your connection and open the link again."); });
+
+    form.addEventListener("change", function () {
+      if (form.elements.stars.value) { $("said").textContent = WORDS[form.elements.stars.value]; $("e-stars").textContent = ""; }
+      if (form.elements.product && form.querySelector("[name=product]:checked")) $("e-product").textContent = "";
+    });
+
+    form.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      var list = left();
+      var b = { code: code, product: list.length === 1 ? list[0].id : (form.querySelector("[name=product]:checked") || {}).value,
+        stars: Number(form.elements.stars.value), text: form.elements.text.value.trim(), name: form.elements.name.value.trim() };
+      var errs = { product: b.product ? "" : "Choose the product you are reviewing.", stars: b.stars ? "" : "Choose a rating from 1 to 5 stars.",
+        text: b.text.length >= 5 ? "" : "Write a few words about how it worked for you.", name: b.name ? "" : "Add the name you want shown." };
+      var first = null;
+      Object.keys(errs).forEach(function (k) {
+        $("e-" + k).textContent = errs[k];
+        if (errs[k] && !first) first = form.querySelector("[name=" + k + "]");
+      });
+      $("e-send").textContent = "";
+      if (first) return first.focus();
+      $("go").disabled = true; $("go").textContent = "Sending";
+      try {
+        var r = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) });
+        var d = await r.json();
+        if (!r.ok) $("e-send").textContent = d.error || "It was not sent. Please try again.";
+        else {
+          sent[b.product] = 1;
+          var more = left();
+          $("done-text").textContent = "Your review has been sent. If something was wrong with your files, reply to our email and we will sort it out.";
+          $("again").hidden = !more.length;
+          if (more.length) $("again").textContent = more.length === 1 ? "Review " + the(more[0]) : "Review another product";
+          show("done");
+          window.scrollTo({ top: 0, behavior: "instant" });
+          $("thanks").focus({ preventScroll: true }); // so a screen reader reads it
+        }
+      } catch (err) {
+        $("e-send").textContent = "We could not reach the server, so your review was not sent. Your words are still here: try again in a minute.";
+      }
+      $("go").disabled = false; $("go").textContent = "Send review";
+    });
+
+    $("again").addEventListener("click", function () {
+      var name = form.elements.name.value;
+      form.reset(); form.elements.name.value = name; $("said").textContent = "";
+      open();
+      window.scrollTo({ top: 0, behavior: "instant" });
+    });
+  })();
+</script>
+<script src="/nav.js" defer></script>
+</body>
+</html>

@@ -17,13 +17,13 @@ const {
   RAZORPAY_KEY_SECRET,
 } = process.env;
 
-// How long a delivery link stays valid, how many times it may be redeemed, and
-// how long each redemption's R2 URL lives. The last one matters: a 12 GB
-// download that stalls and resumes must not burn a second redemption, so one
-// click buys a window, not a single byte-stream.
-const LINK_TTL_DAYS = 14;
-const MAX_REDEMPTIONS = 3;
-const PRESIGN_TTL_SECONDS = 6 * 60 * 60;
+// How many times a delivery link may be redeemed, and how long each redemption's
+// R2 URL lives. Links have no end date: the count alone stops one that was passed
+// around, and the page it then shows emails the buyer new ones. The window
+// matters: a big download that stalls and resumes must not burn a second
+// redemption, so one click buys a day, not a single byte-stream.
+const MAX_REDEMPTIONS = 5;
+const PRESIGN_TTL_SECONDS = 24 * 60 * 60;
 
 // Every product opens with its own START HERE guide: what is in the download,
 // how to use it, the licence in one line. Small, so it is the one a buyer can
@@ -87,9 +87,10 @@ const b64url = (buf) => Buffer.from(buf).toString("base64url");
 const sign = (payload) =>
   crypto.createHmac("sha256", secret()).update(payload).digest("base64url").slice(0, 32);
 
-function makeToken(paymentId, key, ttlDays = LINK_TTL_DAYS) {
-  const exp = Math.floor(Date.now() / 1000) + ttlDays * 86400;
-  const payload = b64url(`${paymentId}|${key}|${exp}`);
+// The time makes each new link its own, so its count starts at none. In links
+// sent before 28 Dec 2026 that number was an end date; it no longer ends them.
+function makeToken(paymentId, key) {
+  const payload = b64url(`${paymentId}|${key}|${Date.now()}`);
   return `${payload}.${sign(payload)}`;
 }
 
@@ -101,9 +102,8 @@ function readToken(token) {
   if (sig.length !== expected.length) return { ok: false, reason: "bad-signature" };
   if (!crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected)))
     return { ok: false, reason: "bad-signature" };
-  const [paymentId, key, exp] = Buffer.from(payload, "base64url").toString("utf8").split("|");
-  if (Number(exp) < Math.floor(Date.now() / 1000)) return { ok: false, reason: "expired", paymentId, key };
-  return { ok: true, paymentId, key, exp: Number(exp) };
+  const [paymentId, key] = Buffer.from(payload, "base64url").toString("utf8").split("|");
+  return { ok: true, paymentId, key };
 }
 
 // ── presigned R2 URL (AWS SigV4) ─────────────────────────────────────────
@@ -205,12 +205,21 @@ const counterId = (token) =>
 // ponytail: if this ever needs to be exact, the counter belongs in a
 // Cloudflare Durable Object next to the bucket, not here.
 
+// A double click, or a big file that stops and is started again, is one download
+// and not two. The counter holds "<used> <when last counted>";
+// links used before 28 Dec 2026 hold the number alone.
+const SAME_DOWNLOAD_MS = 15 * 60 * 1000;
+function tally(value, now = Date.now()) {
+  const [used = 0, at = 0] = String(value || 0).split(" ").map(Number);
+  const again = used > 0 && now - at < SAME_DOWNLOAD_MS;
+  return { used, again, left: Math.max(again ? 1 : 0, MAX_REDEMPTIONS - used) };
+}
+
 async function peekRedemption(token) {
   const store = blobStore();
   if (!store) return { used: 0, left: MAX_REDEMPTIONS, counted: false };
   try {
-    const used = Number((await store.get(counterId(token))) || 0);
-    return { used, left: Math.max(0, MAX_REDEMPTIONS - used), counted: true };
+    return { ...tally(await store.get(counterId(token))), counted: true };
   } catch (err) {
     console.error("Redemption peek error:", err.message);
     return { used: 0, left: MAX_REDEMPTIONS, counted: false };
@@ -222,9 +231,10 @@ async function spendRedemption(token) {
   if (!store) return { used: 0, allowed: true, counted: false };
   const id = counterId(token);
   try {
-    const used = Number((await store.get(id)) || 0);
-    if (used >= MAX_REDEMPTIONS) return { used, allowed: false, counted: true };
-    await store.set(id, String(used + 1));
+    const { used, again, left } = tally(await store.get(id));
+    if (again) return { used, again, allowed: true, counted: true };
+    if (!left) return { used, allowed: false, counted: true };
+    await store.set(id, `${used + 1} ${Date.now()}`);
     return { used: used + 1, allowed: true, counted: true };
   } catch (err) {
     console.error("Redemption counter error:", err.message);
@@ -289,6 +299,7 @@ async function licensedCopy(key, who) {
 // Label and size for a key, so the confirm page can name what it is about to
 // hand over instead of showing a bare object path.
 const ALL_FILES = [START.architecture, ...FILES.drafting, ...FILES.presentation, ...FILES.contracts, ...FILES.lighting];
+const isFile = (key) => ALL_FILES.some((f) => f.key === key);
 const fileByKey = (key) =>
   ALL_FILES.find((f) => f.key === key) || { key, label: key.split("/").pop(), gb: 0 };
 
@@ -298,13 +309,14 @@ module.exports = {
   makeToken,
   readToken,
   presign,
+  tally,
   peekRedemption,
   spendRedemption,
+  isFile,
   fileByKey,
   licenceLine,
   stampPdf,
   licensedCopy,
-  LINK_TTL_DAYS,
   MAX_REDEMPTIONS,
   PRESIGN_TTL_SECONDS,
 };

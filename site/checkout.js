@@ -25,7 +25,7 @@
     drafting: {
       label: "The Drafting Library",
       price: 1499,
-      blurb: "CAD block templates, SketchUp models, 1,646 textures",
+      blurb: "CAD block templates, SketchUp models, 1,640 textures",
       img: "/assets/thumbs/drafting.webp",
     },
     contracts: {

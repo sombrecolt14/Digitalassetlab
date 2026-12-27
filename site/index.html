@@ -3,15 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Digital Asset Lab — Original Digital Design Templates &amp; Creative Assets</title>
-<meta name="description" content="Digital Asset Lab sells original, ready-to-edit design assets: architectural CAD blocks, SketchUp models, moodboard templates and practice documents. Instant download, commercial licence, lifetime updates.">
+<title>Digital Asset Lab | Original Digital Design Templates &amp; Creative Assets</title>
+<meta name="description" content="Digital Asset Lab sells original, ready-to-edit design assets: architectural CAD blocks, SketchUp models, moodboard templates, practice documents and a lighting guide for homes. Instant download, commercial licence, lifetime updates.">
 <link rel="canonical" href="https://digitalassetlab.in/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Digital Asset Lab">
-<meta property="og:title" content="Digital Asset Lab — Original Digital Design Templates & Creative Assets">
-<meta property="og:description" content="Ready-to-edit design bundles: 1,305 CAD blocks, 1,070 SketchUp models, moodboard templates and practice documents. Instant download, full commercial licence.">
+<meta property="og:title" content="Digital Asset Lab | Original Digital Design Templates & Creative Assets">
+<meta property="og:description" content="Ready-to-edit design bundles: 1,305 CAD blocks, 1,070 SketchUp models, moodboard templates, practice documents and a lighting guide for homes. Instant download, full commercial licence.">
 <meta property="og:url" content="https://digitalassetlab.in/">
-<meta property="og:image" content="https://digitalassetlab.in/og-2026-09b.jpg">
+<meta property="og:image" content="https://digitalassetlab.in/og-2026-12.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -202,6 +202,27 @@
     margin-top:1rem; text-align:center; font-size:.8rem; color:var(--on-clay-muted);
   }
 
+  /* ── the lighting guide: straight pages on a light ground, so it reads as a book beside the graphite bundle ── */
+  .guide{ background:var(--surface); border-bottom:1px solid var(--line); scroll-margin-top:3rem; }
+  .guide-grid{
+    display:grid; grid-template-columns:.86fr 1.14fr;
+    gap:clamp(2.5rem, 5vw, 5rem); align-items:center;
+    padding-block:clamp(3.5rem, 8vh, 6rem);
+  }
+  .guide h2{ font-size:clamp(1.9rem, 3.4vw, 2.9rem); font-weight:750; letter-spacing:-0.02em; line-height:1.06; }
+  .guide .about{ margin-top:1rem; max-width:32rem; color:var(--ink-soft); font-size:1rem; line-height:1.62; }
+  .guide-price{ display:flex; align-items:baseline; gap:.7rem; flex-wrap:wrap; margin-top:1.6rem; }
+  .guide-price b{ font-size:clamp(1.8rem, 3.4vw, 2.4rem); font-weight:780; letter-spacing:-0.02em; line-height:1; font-variant-numeric:tabular-nums; }
+  .guide-price s{ font-size:1.05rem; color:var(--ink-soft); }
+  .guide-price span{ font-size:.92rem; font-weight:650; color:var(--ink-soft); }
+  .guide-cta{ display:flex; gap:.9rem; margin-top:1.5rem; flex-wrap:wrap; }
+  .guide-book{ display:grid; grid-template-columns:1fr 1.92fr; gap:clamp(.8rem, 1.6vw, 1.3rem); align-items:end; }
+  .guide-book a{ display:block; box-shadow:0 18px 44px oklch(20% 0.008 250 /.2); transition:transform .35s cubic-bezier(.22,1,.36,1); }
+  .guide-book a.pages{ display:grid; grid-template-columns:1fr 1fr; background:#fff; }
+  .guide-book a.pages img:first-child{ border-right:1px solid var(--line); }
+  .guide-book img{ width:100%; height:auto; }
+  @media (hover:hover){ .guide-book a:hover{ transform:translateY(-6px); } }
+
   /* ── shelf ── */
   section.shelf-sec{ padding-block:clamp(4rem, 8vh, 6rem); }
   .shelf-label{ font-size:.85rem; font-weight:600; color:var(--ink-soft); margin-bottom:1.1rem; display:flex; align-items:center; gap:.6rem; }
@@ -338,6 +359,7 @@
     border-top:2px solid oklch(96% 0.015 55 / .35); font-size:1.05rem; font-weight:700;
   }
   .worth .row.pay .save{
+    display:inline-block; white-space:nowrap;
     font-size:.78rem; font-weight:750; background:var(--pop); color:var(--on-pop);
     padding:.2rem .6rem; border-radius:999px;
   }
@@ -349,7 +371,7 @@
 
   @media (prefers-reduced-motion: reduce){
     .js .reveal{ opacity:1; transform:none; transition:none; }
-    .btn, .box, .spread, .fan figure{ transition:none; }
+    .btn, .box, .spread, .fan figure, .guide-book a{ transition:none; }
     .ticker .track{ animation:none; }
     html{ scroll-behavior:auto; }
   }
@@ -361,7 +383,7 @@
     .hero .eyebrow{ order:1 } .hero h1{ order:2 } .hero .lede{ order:3 }
     .fan{ order:4; margin:1.8rem auto .4rem; width:min(100%, 420px); }
     .hero-deal{ order:5 } .hero-cta{ order:6 } .hero .fine{ order:7 }
-    .feature-grid{ grid-template-columns:1fr; }
+    .feature-grid, .guide-grid{ grid-template-columns:1fr; }
     .spread{ max-width:440px; }
     .how-row{ grid-template-columns:1fr; gap:1.6rem; }
     .faq-grid{ grid-template-columns:1fr; }
@@ -451,8 +473,8 @@
       <div class="eyebrow reveal">For architects &amp; interior designers</div>
       <h1 class="reveal" style="transition-delay:.04s">Your next project, <span class="u">already set up</span>.</h1>
       <p class="lede reveal" style="transition-delay:.08s">
-        Everything a studio redraws from scratch: 1,305 CAD blocks, 1,070 SketchUp
-        models, 1,646 seamless textures, 160+ style &amp; material pages, 79 mood boards
+        Everything a studio redraws from scratch: 1,305 CAD blocks, 643 dynamic
+        blocks, 1,070 SketchUp models, 1,640 seamless textures, 160+ style &amp; material pages, 79 mood boards
         and palettes, 32 client questionnaires and 11 contracts that get you paid.
         One download, yours forever.
       </p>
@@ -477,8 +499,8 @@
 
 <div class="ticker" aria-hidden="true">
   <div class="track">
-    <span><span class="n">1,305</span> CAD blocks</span><span><span class="n">1,070</span> SketchUp models</span><span><span class="n">1,646</span> seamless textures</span><span><span class="n">79</span> mood boards &amp; palettes</span><span><span class="n">160+</span> style &amp; material pages</span><span><span class="n">32</span> client questionnaires</span><span><span class="n">300+</span> material &amp; labour rates</span><span><span class="n">11</span> contract templates</span>
-    <span><span class="n">1,305</span> CAD blocks</span><span><span class="n">1,070</span> SketchUp models</span><span><span class="n">1,646</span> seamless textures</span><span><span class="n">79</span> mood boards &amp; palettes</span><span><span class="n">160+</span> style &amp; material pages</span><span><span class="n">32</span> client questionnaires</span><span><span class="n">300+</span> material &amp; labour rates</span><span><span class="n">11</span> contract templates</span>
+    <span><span class="n">1,305</span> CAD blocks</span><span><span class="n">643</span> dynamic blocks</span><span><span class="n">1,070</span> SketchUp models</span><span><span class="n">1,640</span> seamless textures</span><span><span class="n">79</span> mood boards &amp; palettes</span><span><span class="n">160+</span> style &amp; material pages</span><span><span class="n">32</span> client questionnaires</span><span><span class="n">300+</span> material &amp; labour rates</span><span><span class="n">11</span> contract templates</span>
+    <span><span class="n">1,305</span> CAD blocks</span><span><span class="n">643</span> dynamic blocks</span><span><span class="n">1,070</span> SketchUp models</span><span><span class="n">1,640</span> seamless textures</span><span><span class="n">79</span> mood boards &amp; palettes</span><span><span class="n">160+</span> style &amp; material pages</span><span><span class="n">32</span> client questionnaires</span><span><span class="n">300+</span> material &amp; labour rates</span><span><span class="n">11</span> contract templates</span>
   </div>
 </div>
 
@@ -510,9 +532,30 @@
   </div>
 </section>
 
+<section class="guide" id="lighting">
+  <div class="wrap guide-grid">
+    <div>
+      <h2 class="reveal">New: the Interior Lighting Guide</h2>
+      <p class="about reveal">A 116-page book on lighting homes in India, written for architects and interior designers. It has a chapter for each room, 9 details drawn with sizes in millimetres, and 8 templates to use on your projects.</p>
+      <div class="guide-price reveal"><b>₹1,499</b><s>₹1,999</s><span>Launch price</span></div>
+      <div class="guide-cta reveal">
+        <button class="btn" data-buy="lighting" type="button">Get the guide</button>
+        <a class="btn ghost" href="/interior-lighting-guide.html#pages">See the pages</a>
+      </div>
+    </div>
+    <div class="guide-book reveal">
+      <a href="/interior-lighting-guide.html"><img loading="lazy" decoding="async" src="/assets/lighting/cover-500.webp" srcset="/assets/lighting/cover-500.webp 500w, /assets/lighting/cover-900.webp 900w" sizes="(max-width: 900px) 33vw, 220px" width="500" height="708" alt="Cover of the Interior Lighting Guide: a rice-paper pendant lit against a dark wall"></a>
+      <a class="pages" href="/interior-lighting-guide.html#pages">
+        <img loading="lazy" decoding="async" src="/assets/lighting/p036-620.webp" srcset="/assets/lighting/p036-620.webp 620w, /assets/lighting/p036-1240.webp 1240w" sizes="(max-width: 900px) 32vw, 210px" width="620" height="877" alt="Page 36: a living room drawn cut away, with each light numbered">
+        <img loading="lazy" decoding="async" src="/assets/lighting/p037-620.webp" srcset="/assets/lighting/p037-620.webp 620w, /assets/lighting/p037-1240.webp 1240w" sizes="(max-width: 900px) 32vw, 210px" width="620" height="877" alt="Page 37: light levels for the living room and steps for planning your own">
+      </a>
+    </div>
+  </div>
+</section>
+
 <section class="shelf-sec" id="shelf">
   <div class="wrap">
-    <div class="shelf-label reveal">The shelf · one bundle, or any library alone</div>
+    <div class="shelf-label reveal">The shelf: one bundle, its three libraries, and a book</div>
     <div class="shelf">
       <a class="box arch reveal" href="/architecture-bundle.html">
         <span class="status live">Everything · ₹2,399</span>
@@ -521,33 +564,33 @@
         </div>
         <div class="label"><h3>The Architecture Bundle</h3><p class="sub">All three libraries · save ₹1,298</p></div>
       </a>
-      <a class="box reveal" href="/presentation-library.html" style="transition-delay:.06s">
+      <a class="box reveal" href="/interior-lighting-guide.html" style="transition-delay:.06s">
+        <span class="status live">New · ₹1,499</span>
+        <div class="art" aria-hidden="true">
+          <img src="/assets/lighting/cover-500.webp" alt="" loading="lazy" style="object-position:top">
+        </div>
+        <div class="label"><h3>Interior Lighting Guide</h3><p class="sub">116-page book · 9 details · 8 templates</p></div>
+      </a>
+      <a class="box reveal" href="/presentation-library.html" style="transition-delay:.12s">
         <span class="status live">₹1,299</span>
         <div class="art" aria-hidden="true">
           <img src="/assets/tile-presentation.jpg" alt="">
         </div>
         <div class="label"><h3>Presentation Library</h3><p class="sub">Mood boards · styles · materials</p></div>
       </a>
-      <a class="box reveal" href="/drafting-library.html" style="transition-delay:.12s">
+      <a class="box reveal" href="/drafting-library.html" style="transition-delay:.18s">
         <span class="status live">₹1,499</span>
         <div class="art" aria-hidden="true">
           <img src="/assets/tile-drafting.png" alt="">
         </div>
         <div class="label"><h3>Drafting Library</h3><p class="sub">CAD templates · SketchUp · textures</p></div>
       </a>
-      <a class="box reveal" href="/contracts-billing.html" style="transition-delay:.18s">
+      <a class="box reveal" href="/contracts-billing.html" style="transition-delay:.21s">
         <span class="status live">₹899</span>
         <div class="art" aria-hidden="true">
           <img src="/assets/canva-contract-1.jpg" alt="" style="object-position:top">
         </div>
         <div class="label"><h3>Contracts</h3><p class="sub">11 contract templates · 155 pages</p></div>
-      </a>
-      <a class="box reveal" href="/interior-lighting-guide.html" style="transition-delay:.21s">
-        <span class="status live">₹1,499</span>
-        <div class="art" aria-hidden="true">
-          <img src="/assets/lighting/cover-500.webp" alt="" loading="lazy" style="object-position:top">
-        </div>
-        <div class="label"><h3>Interior Lighting Guide</h3><p class="sub">116-page book · 9 details · 8 templates</p></div>
       </a>
       <a class="box propose reveal" href="/contact.html" style="transition-delay:.24s">
         <div>
@@ -582,6 +625,8 @@
   </div>
 </section>
 
+<section data-reviews="architecture" hidden></section>
+
 <section class="faq" id="faq">
   <div class="wrap faq-grid">
     <div class="side reveal">
@@ -595,7 +640,7 @@
       </details>
       <details>
         <summary>Do I need professional software?</summary>
-        <p>The CAD blocks open in AutoCAD and any DWG-compatible application, the models in SketchUp, and the practice documents in a standard word processor. Every product page lists exact formats and software before you pay — honest file manifests, no surprises after checkout.</p>
+        <p>The CAD blocks open in AutoCAD and any DWG-compatible application, the models in SketchUp, and the practice documents in a standard word processor. The Interior Lighting Guide is a PDF. Every product page lists exact formats and software before you pay. Honest file manifests, no surprises after checkout.</p>
       </details>
       <details>
         <summary>Can I use these for client work?</summary>
@@ -603,11 +648,11 @@
       </details>
       <details>
         <summary>Will the price change?</summary>
-        <p>It already has. The launch price has ended and the bundle is now ₹2,399. Bundles keep growing with free updates, so what you buy today gets bigger at no extra cost.</p>
+        <p>The bundle's launch price has ended and it is now ₹2,399. The Interior Lighting Guide is ₹1,499 at launch, and its list price is ₹1,999. Bundles keep growing with free updates, so what you buy today gets bigger at no extra cost.</p>
       </details>
       <details>
         <summary>What if something goes wrong with my order?</summary>
-        <p>If a download fails, you're double-charged, or a product isn't what its page described, support will make it right — including a refund where the fault is ours. As with most digital products, there are no change-of-mind refunds once files are downloaded. See the full <a href="/refund-policy.html">refund policy</a>.</p>
+        <p>If a download fails, you're double-charged, or a product isn't what its page described, support will make it right, including a refund where the fault is ours. As with most digital products, there are no change-of-mind refunds once files are downloaded. See the full <a href="/refund-policy.html">refund policy</a>.</p>
       </details>
     </div>
   </div>
@@ -623,7 +668,7 @@
       </div>
       <div>
         <h4>Products</h4>
-        <ul><li><a href="/architecture-bundle.html">The Architecture Bundle</a></li><li><a href="/products.html">All products</a></li></ul>
+        <ul><li><a href="/architecture-bundle.html">The Architecture Bundle</a></li><li><a href="/interior-lighting-guide.html">Interior Lighting Guide</a></li><li><a href="/products.html">All products</a></li></ul>
       </div>
       <div>
         <h4>Support</h4>
@@ -653,5 +698,6 @@
 <script src="/analytics.js"></script>
 <script src="/nav.js" defer></script>
 <script src="/checkout.js" defer></script>
+<script src="/reviews.js" defer></script>
 </body>
 </html>

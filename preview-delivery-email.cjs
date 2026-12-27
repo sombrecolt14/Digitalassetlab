@@ -59,7 +59,7 @@ const r2 = require("./r2-delivery.cjs");
   console.log(`subject  : ${captured.subject}`);
   console.log(`product  : ${product.name}`);
   console.log(`links    : ${links.length} (catalog says ${expected})`);
-  console.log(`terms    : ${r2.LINK_TTL_DAYS} days, ${r2.MAX_REDEMPTIONS} uses each`);
+  console.log(`terms    : no end date, ${r2.MAX_REDEMPTIONS} downloads each`);
   console.log(`preview  : ${out}`);
   if (links.length !== expected) console.log("WARNING: link count does not match the catalog");
   console.log("\nfirst link:", links[0] || "(none)");

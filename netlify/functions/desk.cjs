@@ -11,6 +11,7 @@ const { simpleParser } = require("mailparser");
 const MailComposer = require("nodemailer/lib/mail-composer");
 const shop = require("../../server.cjs");
 const r2 = require("../../r2-delivery.cjs");
+const { updateEmail } = require("../../update-email.cjs");
 
 const DAY = 86400000;
 const HEADS = 300; // most envelopes looked at in one call
@@ -234,15 +235,24 @@ async function send({ to, name, subject, text, links = [], reply }) {
       [...keys].map((k) => shop.PRODUCTS[k]), pays[0].amount, { note: text, headers, subject: subject || undefined });
     if (!ok) throw new Refused("Email is not set up on the store.");
   } else {
-    const post = shop.createTransporter();
-    if (!post) throw new Refused("Email is not set up on the store.");
-    const from = `"${process.env.FROM_NAME || "Digital Asset Lab"}" <${own()}>`;
-    raw = await new MailComposer({ from, to, subject: subject || "From Digital Asset Lab", text, headers }).compile().build();
-    await post.sendMail({ envelope: { from: own(), to: [to] }, raw });
+    raw = await post({ to, subject: subject || "From Digital Asset Lab", text, headers });
   }
+  await keepInStep(raw, reply);
+  return { ok: true };
+}
 
-  // It has gone. Keep the mailbox in step: the original marked answered, and
-  // our reply in Sent. A failure here must not look like a failed send.
+async function post(mail) {
+  const smtp = shop.createTransporter();
+  if (!smtp) throw new Refused("Email is not set up on the store.");
+  const from = `"${process.env.FROM_NAME || "Digital Asset Lab"}" <${own()}>`;
+  const raw = await new MailComposer({ from, ...mail }).compile().build();
+  await smtp.sendMail({ envelope: { from: own(), to: [mail.to] }, raw });
+  return raw;
+}
+
+// It has gone. Keep the mailbox in step: the original marked answered, and our
+// copy in Sent. A failure here must not look like a failed send.
+async function keepInStep(raw, reply) {
   try {
     await mailbox(async (client, path) => {
       if (raw && path.sent) await client.append(path.sent, raw, ["\\Seen"]);
@@ -254,7 +264,17 @@ async function send({ to, name, subject, text, links = [], reply }) {
   } catch (err) {
     console.error("Desk: sent, but the mailbox was not updated:", err.message);
   }
-  return { ok: true };
+}
+
+// The update letter (update-email.cjs) for one order, to the address that paid.
+async function sendUpdate({ order }) {
+  const p = await shop.fetchPayment(String(order || ""));
+  if (!p || p.status !== "captured") throw new Refused("Razorpay does not show that order as paid.");
+  const letter = updateEmail(p.id, shop.productKeys(p.notes), process.env.STORE_KEY, (process.env.SITE_URL || "https://digitalassetlab.in").replace(/\/$/, ""));
+  if (!letter) throw new Refused("That order does not hold the dynamic blocks.");
+  const raw = await post({ ...letter, to: lower(p.email), headers: { "List-Unsubscribe": `<mailto:${own()}?subject=No%20updates>` } });
+  await keepInStep(raw);
+  return { ok: true, to: lower(p.email) };
 }
 
 // ── the door ──────────────────────────────────────────────────────────────
@@ -271,11 +291,12 @@ module.exports.handler = async (event) => {
     body = JSON.parse((event.isBase64Encoded ? Buffer.from(event.body, "base64").toString() : event.body) || "{}");
     if (body.do === "check") return answer(200, await check(body));
     if (body.do === "send") return answer(200, await send(body));
+    if (body.do === "update") return answer(200, await sendUpdate(body));
     return answer(400, { error: "Unknown request" });
   } catch (err) {
     if (err instanceof Refused) return answer(400, { error: err.message });
     console.error("Desk:", err);
-    return answer(502, { error: body.do === "send" ? "The email could not be sent. Nothing went out." : "The store could not answer." });
+    return answer(502, { error: body.do !== "check" ? "The email could not be sent. Nothing went out." : "The store could not answer." });
   }
 };
 module.exports.fresh = fresh;

@@ -108,22 +108,66 @@ global.fetch = async (url, opt = {}) => {
   m = sent.pop();
   assert.ok(/^Subject: Re: A question$/m.test(m.raw) && /^From: .*support@store\.example/m.test(m.raw) && m.raw.includes("Yes, you can.") && m.to.length === 1, "a plain reply");
 
+  // The update letter: the blocks' own link, their review code, and the guide unless they have it. Only to the address that paid.
+  const { reviewCode } = require("./update-email.cjs");
+  for (const id of ["pay_B", "pay_C", "pay_none"]) assert.equal((await call({ do: "update", order: id })).status, 400, `no letter for ${id}`);
+  PAYS.push({ ...PAYS[0], id: "pay_E", email: "old@buyer.example", notes: { product: "The Architecture Bundle" } });
+  assert.equal((await call({ do: "update", order: "pay_E" })).to, "old@buyer.example");
+  m = sent.pop();
+  const parts = m.raw.split(/^--.+$/m).filter((x) => /^Content-Type: text/m.test(x)).map((x) => { x = x.trim(); return x.startsWith("Content-Type: multipart") ? "" : body(x); }).filter(Boolean);
+  const [plain, letter] = parts.slice(-2);
+  assert.deepEqual(m.to, ["old@buyer.example"]);
+  for (const x of [plain, letter]) {
+    const key = x.match(/\/api\/download\/([\w.-]+)/)[1];
+    assert.deepEqual([r2.readToken(key).key, r2.readToken(key).paymentId], ["drafting/10-CAD-Dynamic-Blocks.zip", "pay_E"]);
+    assert.ok(x.includes("/review?for=architecture&code=" + reviewCode("pay_E", KEY)) && x.includes("interior-lighting-guide.html"));
+    assert.equal((x.match(/\/api\/download\//g) || []).length, 1, "only the blocks");
+  }
+  assert.ok(!/undefined|null|NaN|—/.test(plain + letter), "no holes in the text");
+  assert.deepEqual([...letter.matchAll(/&stars=(\d)"/g)].map((x) => x[1]).join(""), "12345", "five stars to tap");
+  await call({ do: "update", order: "pay_A" });
+  assert.ok(!sent.pop().raw.includes("utm_medium"), "a buyer who has the guide is not sold it");
+
   // What the store reports, over real HTTP
   const web = http.createServer(app);
   await new Promise((done) => web.listen(0, "127.0.0.1", done));
   const at = `http://127.0.0.1:${web.address().port}`;
-  const token = r2.makeToken("pay_A", "contracts/Contracts.zip"), old = r2.makeToken("pay_A", "contracts/Contracts.zip", -1);
+  const token = r2.makeToken("pay_A", "contracts/Contracts.zip");
   assert.equal((await realFetch(`${at}/api/download/${token}`)).status, 200);
   assert.equal(told.length, 0, "opening the page is not a download");
   assert.equal((await realFetch(`${at}/api/download/${token}`, { method: "POST", redirect: "manual" })).status, 303);
   assert.deepEqual(told.pop(), { kind: "download", order: "pay_A", file: "contracts/Contracts.zip", n: 0 });
-  assert.equal((await realFetch(`${at}/api/download/${old}`)).status, 410);
-  assert.deepEqual(told.pop(), { kind: "expired", order: "pay_A", file: "contracts/Contracts.zip" });
   const post = (path, b, headers = {}) => realFetch(at + path, { method: "POST", headers: { "content-type": "application/json", ...headers }, body: typeof b === "string" ? b : JSON.stringify(b) });
   await post("/api/resend", { email: "asha@buyer.example" });
   assert.deepEqual(told.pop(), { kind: "asked", order: "pay_A", email: "asha@buyer.example" });
   html = body(sent.pop().raw);
   assert.ok(html.includes("Your files are ready") && html.includes("Hi there"), "the usual email is as it was");
+
+  // A used-up link: its page offers new ones, and one click emails them to the address that paid.
+  const id = require.resolve("@netlify/blobs"), had = require.cache[id];
+  require.cache[id] = { id, filename: id, loaded: true, exports: { getStore: () => ({ get: async () => "5 1", set: async () => assert.fail("a refused download is not counted") }) } };
+  for (const method of ["GET", "POST"]) {
+    const r = await realFetch(`${at}/api/download/${token}`, { method });
+    assert.equal(r.status, 429);
+    assert.ok((await r.text()).includes(`action="/api/download/${token}/new"`));
+  }
+  if (had) require.cache[id] = had; else delete require.cache[id];
+  assert.deepEqual(told.splice(0), [{ kind: "limit", order: "pay_A", file: "contracts/Contracts.zip" }]);
+  assert.equal(sent.length, 0, "opening the page sends nothing");
+  const again = (t) => realFetch(`${at}/api/download/${t}/new`, { method: "POST" });
+  assert.equal((await again(token + "x")).status, 410, "a forged link sends nothing");
+  assert.equal((await again(r2.makeToken("pay_none", "contracts/Contracts.zip"))).status, 503);
+  told.length = 0;
+  assert.equal(sent.length, 0);
+  assert.equal((await again(token)).status, 200);
+  m = sent.pop();
+  assert.deepEqual([m.to, sent.length], [["asha@buyer.example", "support@store.example"], 0], "only to the address that paid, with the usual copy to us");
+  assert.equal((body(m.raw).match(/\/api\/download\//g) || []).length, 17, "everything they bought");
+  assert.deepEqual(told.splice(0), [{ kind: "asked", order: "pay_A", email: "asha@buyer.example" }]);
+  assert.equal((await again(r2.makeToken("pay_B", "contracts/Contracts.zip"))).status, 410, "a refunded order gets no new links");
+  assert.equal(sent.length, 0);
+  told.length = 0;
+
   await post("/api/resend", { email: "tool@buyer.example" });
   assert.equal(sent.length, 0, "a studio tool buyer is not sent the bundle");
   await post("/api/resend", { email: "nobody@else.example" });
@@ -136,7 +180,7 @@ global.fetch = async (url, opt = {}) => {
   assert.deepEqual(told.pop(), { kind: "sent", order: "pay_A", email: "Asha@Buyer.example", note: "" });
   sent.length = 0;
   web.close();
-  console.log("ok  the door, orders, links only to the payer, replies, what the store reports");
+  console.log("ok  the door, orders, links only to the payer, replies, the update letter, what the store reports");
 
   if (process.env.TEST_IMAP_PORT) await checkMailbox(call);
   else console.log("--  mailbox reading not checked (no TEST_IMAP_PORT)");
